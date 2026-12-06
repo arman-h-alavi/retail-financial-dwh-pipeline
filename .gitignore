@@ -1,0 +1,12 @@
+.env
+data/*
+!data/dev/.gitkeep
+!data/standard/.gitkeep
+*.gz
+*.parquet
+*.dump
+__pycache__/
+*.egg-info/
+.venv/
+.pytest_cache/
+.ruff_cache/
