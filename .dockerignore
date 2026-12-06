@@ -1,0 +1,9 @@
+.git
+.env
+data/
+*.gz
+*.parquet
+*.dump
+docs/
+__pycache__/
+.venv/
