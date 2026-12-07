@@ -258,7 +258,8 @@ jobs:
           import sys
           from pathlib import Path
 
-          # Row counts of contract section 4. The stage double only checks the SHA-256 of the files.
+          # Per-batch row counts of the course MANIFEST.json; their totals are those of contract
+          # section 4. The stage double reads them from the manifest and checks the SHA-256 of the files.
           COUNTS = {
               "dev": {1: (1982, 1351, 172), 2: (2025, 1308, 226), 3: (1950, 1384, 202)},
               "standard": {1: (199844, 133489, 16801), 2: (200131, 133202, 20111), 3: (200024, 133310, 19993)},
@@ -308,17 +309,26 @@ jobs:
         run: |
           shopt -s globstar nullglob
           for file in "$EVIDENCE"/**/result.txt "$EVIDENCE"/**/summary.txt; do
-            printf '%-60s %s\n' "${file#"$EVIDENCE"/}" "$(head -n 1 "$file")"
+            # The CDC summary ends with its result line; the other files start with it.
+            line=$(grep -m 1 '^result=' "$file" || head -n 1 "$file")
+            printf '%-60s %s\n' "${file#"$EVIDENCE"/}" "$line"
           done
       - name: PostgreSQL log
         if: failure()
         run: docker logs retail-postgres 2>&1 | tail -n 200
+      - name: Pack Airflow task logs
+        if: always() && matrix.engine == 'airflow'
+        run: |
+          # Task log paths hold the run id, and upload-artifact refuses the colons in it.
+          if [[ -d "$AIRFLOW_HOME/logs" ]]; then
+            tar -czf "$RUNNER_TEMP/airflow_task_logs.tar.gz" -C "$AIRFLOW_HOME" logs
+          fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: p3-evidence-${{ matrix.engine }}
           path: |
             ${{ runner.temp }}/evidence
-            ${{ runner.temp }}/airflow_home/logs
+            ${{ runner.temp }}/airflow_task_logs.tar.gz
           if-no-files-found: ignore
           retention-days: 14
