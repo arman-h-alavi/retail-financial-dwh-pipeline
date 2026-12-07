@@ -144,6 +144,15 @@ def test_since_rejects_successes_that_are_older_than_the_run(database, capsys):
     assert capsys.readouterr().out.splitlines()[-1].endswith("each with an attempt after run_id 99")
 
 
+def test_since_zero_is_a_value_not_a_missing_option(database, capsys):
+    # --last-run-id prints 0 for an empty ops.pipeline_run; --since 0 then still checks every run_id.
+    database(rows=latest())
+    assert report.main(["--require-complete", "--since", "0"]) == 0
+    assert capsys.readouterr().out.splitlines()[-1] == (
+        "COMPLETE: the latest attempt of all 12 stage runs of batches 1, 2, 3 is SUCCESS, "
+        "each with an attempt after run_id 0")
+
+
 def test_no_batch_is_not_complete(database, capsys):
     database(rows=[])
     assert report.main(["--require-complete"]) == 1
@@ -176,6 +185,16 @@ def test_a_connection_error_is_reported_in_one_line(database, capsys):
     assert report.main([]) == 2
     assert capsys.readouterr().err == (
         "report: cannot read the run status: connection refused Is the server running?\n")
+
+
+def test_an_unknown_dataset_is_reported_in_one_line(database, capsys):
+    # retail.common refuses a DATASET outside the contract with a ValueError.
+    database(error=ValueError("DATASET must be one of ['dev', 'fixture', 'lab', 'standard'], got 'prod'"))
+    assert report.main(["--require-complete"]) == 2
+    captured = capsys.readouterr()
+    assert captured.out == ""
+    assert captured.err == ("report: cannot read the run status: "
+                            "DATASET must be one of ['dev', 'fixture', 'lab', 'standard'], got 'prod'\n")
 
 
 @pytest.mark.parametrize("argv", [["--since", "3"], ["--require-complete", "--since", "-1"],

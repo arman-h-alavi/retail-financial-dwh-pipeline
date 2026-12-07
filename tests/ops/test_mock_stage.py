@@ -16,10 +16,12 @@ class Database:
         self.faults = set()
         self.loaded = set()  # Real tables that hold rows.
         self.committed = 0
+        self.pending = {}  # The state as the latest connection sees it, its uncommitted writes included.
 
     @contextmanager
     def connect(self):
         pending_state, pending_faults = dict(self.state), set(self.faults)
+        self.pending = pending_state
 
         def execute(query, params=None):
             # repr() instead of as_string(): psycopg 3.1 cannot render an identifier without a connection.
@@ -128,30 +130,40 @@ def test_fail_once_fails_only_the_first_attempt_of_a_fault(stage, monkeypatch):
 
 def test_transaction_delay_keeps_the_write_uncommitted(stage, monkeypatch):
     slept = []
-    monkeypatch.setattr(mock_stage.time, "sleep", lambda seconds: slept.append((seconds, dict(stage.database.state))))
+
+    def sleep(seconds):
+        # What the open transaction has written so far, and what is committed.
+        slept.append((seconds, dict(stage.database.pending), dict(stage.database.state)))
+
+    monkeypatch.setattr(mock_stage.time, "sleep", sleep)
     stage.run("ingest", "--batch", "1")
-    assert slept == [(0.0, {})]  # Without the variable only the simulated work time passes.
+    assert [seconds for seconds, _, _ in slept] == [0.0]  # Without the variable only the simulated work time passes.
     monkeypatch.setenv("RETAIL_OPS_MOCK_TX_DELAY", "1.5")
     slept.clear()
     assert stage.run("validate", "--batch", "1")[0] == 0
-    # The second pause falls between the write and the commit: nothing of this stage is committed yet.
-    assert [seconds for seconds, _ in slept] == [0.0, 1.5]
-    assert (1, "validate") not in slept[1][1]
+    assert [seconds for seconds, _, _ in slept] == [0.0, 1.5]
+    # The second pause falls between the write and the commit.
+    _, written, committed = slept[1]
+    assert (1, "validate") in written
+    assert (1, "validate") not in committed
     assert (1, "validate") in stage.database.state
 
 
 def test_a_stop_during_the_transaction_delay_commits_nothing(stage, monkeypatch):
     stage.run("ingest", "--batch", "2")
     monkeypatch.setenv("RETAIL_OPS_MOCK_TX_DELAY", "30")
+    written = []
 
     def stopped(seconds):
         if seconds == 30:
+            written.append(dict(stage.database.pending))
             raise KeyboardInterrupt  # Stands in for the stop; SIGTERM ends the process at this point.
 
     monkeypatch.setattr(mock_stage.time, "sleep", stopped)
     with pytest.raises(KeyboardInterrupt):
         mock_stage.main(["validate", "--batch", "2"])
-    assert set(stage.database.state) == {(2, "ingest")}
+    assert len(written) == 1 and (2, "validate") in written[0]  # The stop came after the write ...
+    assert set(stage.database.state) == {(2, "ingest")}  # ... and the write was rolled back.
 
 
 def test_double_refuses_to_run_next_to_real_data(stage):

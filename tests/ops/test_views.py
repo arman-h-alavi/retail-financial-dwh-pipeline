@@ -67,6 +67,8 @@ def test_the_api_role_may_read_the_health_view(database):
     assert len(database.committed) == 2
     grants = database.committed[1]
     assert grants[:2] == ["GRANT USAGE ON SCHEMA ops TO retail_ro", "GRANT SELECT ON ops.v_last_success TO retail_ro"]
+    # Both grants are checked: GRANT only warns when the current role may not grant.
+    assert "has_schema_privilege('retail_ro', 'ops', 'USAGE')" in grants[2]
     assert "has_table_privilege('retail_ro', 'ops.v_last_success', 'SELECT')" in grants[2]
 
 

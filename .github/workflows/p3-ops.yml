@@ -442,7 +442,8 @@ jobs:
           Waits until the DagRuns of DAG_ID, ordered by logical date, have exactly the comma-separated
           STATES, and prints them. Fails once every DagRun has finished in other states, or after
           TIMEOUT seconds (0: look once). With --ordered, each DagRun must also have started only after
-          the one before it ended (a backfill that reuses DagRuns may keep their old start dates).
+          the one before it ended. A backfill gives every DagRun it runs a new start date, so the check
+          also holds after the recovery backfill.
           """
           import sys
           import time
@@ -495,12 +496,35 @@ jobs:
               sys.exit(f"unexpected attempts: {rows}")
           print("12 attempts, one per batch and stage, in batch and stage order, all SUCCESS, all from scheduled DagRuns")
           PY
+          cat > "$RUNNER_TEMP/scheduler_steps.sh" <<'SH'
+          # Sourced by the scheduler steps below.
+          scheduler=
+          stop_scheduler() {  # SIGTERM, then SIGKILL after 120 s; nothing to do before the scheduler starts.
+            [[ -n $scheduler ]] || return 0
+            kill -TERM "$scheduler" 2>/dev/null || true
+            timeout 120 tail --pid="$scheduler" -f /dev/null || kill -KILL "$scheduler" 2>/dev/null || true
+          }
+          on_exit() {  # on_exit STEP [LOG]: the EXIT trap of a scheduler step.
+            local code=$? file
+            stop_scheduler
+            (( code )) || return 0
+            # A failed step leaves no result.txt at RUNNING: the Results step and the artifact show FAILED.
+            for file in "$EVIDENCE"/scheduler/mock/*/result.txt; do
+              [[ -f $file && $(head -n 1 "$file") == result=RUNNING ]] || continue
+              sed -i '1s/.*/result=FAILED/' "$file"
+              echo "error=$1 exited with code $code" >> "$file"
+            done
+            if [[ -n ${2:-} && -f $2 ]]; then tail -n 80 "$2"; fi
+          }
+          SH
       - name: Scheduler runs the three batches in order after unpause (dev and standard)
         if: matrix.engine == 'scheduler'
         env:
           DATASETS: ${{ matrix.datasets }}
         run: |
+          source "$RUNNER_TEMP/scheduler_steps.sh"
           log=$AIRFLOW_HOME/logs/scheduler_healthy.log
+          trap 'on_exit "the healthy scheduler run" "$log"' EXIT
           mkdir -p "$AIRFLOW_HOME/logs"
           airflow dags reserialize > /dev/null  # Registers the DAGs, paused (dags_are_paused_at_creation).
           for ds in $DATASETS; do
@@ -514,11 +538,6 @@ jobs:
           # The double, only in this throwaway scheduler: never in the team's services (docs/03 section 7.4).
           RETAIL_OPS_MOCK=1 airflow scheduler > "$log" 2>&1 &
           scheduler=$!
-          stop_scheduler() {
-            kill -TERM "$scheduler" 2>/dev/null || true
-            timeout 120 tail --pid="$scheduler" -f /dev/null || kill -KILL "$scheduler" 2>/dev/null || true
-          }
-          trap 'code=$?; stop_scheduler; if (( code )); then tail -n 80 "$log"; fi' EXIT
           for ds in $DATASETS; do
             python "$RUNNER_TEMP/dagruns.py" "retail_batch_pipeline_$ds" success,success,success 900 --ordered \
               | tee "$EVIDENCE/scheduler/mock/$ds/healthy_dagruns.txt"
@@ -541,12 +560,18 @@ jobs:
         env:
           DATASET: dev
         run: |
+          source "$RUNNER_TEMP/scheduler_steps.sh"
           dag=retail_batch_pipeline_$DATASET
           dir=$EVIDENCE/scheduler/mock/$DATASET
           log=$AIRFLOW_HOME/logs/scheduler_failure.log
+          trap 'on_exit "the scheduler run with a failed batch" "$log"' EXIT
           { echo "result=RUNNING"; tail -n +2 "$dir/result.txt"; } > "$dir/result.tmp" && mv "$dir/result.tmp" "$dir/result.txt"
           # Start again from nothing: no DagRun, no attempt and no state of the double.
           airflow dags delete "$dag" --yes > /dev/null
+          # The new DagRuns get the same run ids, and Airflow appends to a task log file that exists.
+          if [[ -d "$AIRFLOW_HOME/logs/dag_id=$dag" ]]; then
+            mv "$AIRFLOW_HOME/logs/dag_id=$dag" "$AIRFLOW_HOME/logs/healthy_run__dag_id=$dag"
+          fi
           airflow dags reserialize > /dev/null
           python -m retail.ops.mock_stage reset --yes
           out=$(airflow dags unpause "$dag")
@@ -555,11 +580,6 @@ jobs:
           # Every attempt of the batch 2 transform fails inside its transaction.
           RETAIL_OPS_MOCK=1 FAIL_AT=transform FAIL_BATCH=2 airflow scheduler > "$log" 2>&1 &
           scheduler=$!
-          stop_scheduler() {
-            kill -TERM "$scheduler" 2>/dev/null || true
-            timeout 120 tail --pid="$scheduler" -f /dev/null || kill -KILL "$scheduler" 2>/dev/null || true
-          }
-          trap 'code=$?; stop_scheduler; if (( code )); then tail -n 80 "$log"; fi' EXIT
           python "$RUNNER_TEMP/dagruns.py" "$dag" success,failed,failed 900 --ordered | tee "$dir/failed_dagruns.txt"
           stop_scheduler
           airflow dags pause "$dag" > /dev/null
@@ -597,6 +617,8 @@ jobs:
         env:
           DATASET: dev
         run: |
+          source "$RUNNER_TEMP/scheduler_steps.sh"
+          trap 'on_exit "the recovery backfill"' EXIT
           dag=retail_batch_pipeline_$DATASET
           dir=$EVIDENCE/scheduler/mock/$DATASET
           # Step 5 of docs/03 section 6, with the cause gone (no FAIL_AT) and the DAG paused.
@@ -607,7 +629,7 @@ jobs:
             echo "::error::the recovery backfill did not run"
             exit 1
           fi
-          python "$RUNNER_TEMP/dagruns.py" "$dag" success,success,success 0 | tee "$dir/recovered_dagruns.txt"
+          python "$RUNNER_TEMP/dagruns.py" "$dag" success,success,success 0 --ordered | tee "$dir/recovered_dagruns.txt"
           airflow dags list-runs -d "$dag" > "$dir/recovered_list_runs.txt"
           python -m retail.ops.report --require-complete > "$dir/recovered_pipeline_status.txt"
           cat "$dir/recovered_pipeline_status.txt"
@@ -615,7 +637,7 @@ jobs:
             echo "result=PASSED"
             tail -n +2 "$dir/result.txt"
             echo "failure=FAIL_AT=transform FAIL_BATCH=2 in the scheduler: DagRun 2 failed after 3 transform attempts; DagRun 3 failed after 3 ingest attempts refused by the Airflow gate; no later stage of batch 3 ran; nothing left running"
-            echo "recovery=airflow dags backfill 2025-01-21..2025-02-10 --reset-dagruns on the paused DAG: 3 DagRuns success; report --require-complete exit 0"
+            echo "recovery=airflow dags backfill 2025-01-21..2025-02-10 --reset-dagruns on the paused DAG: 3 DagRuns success, each started after the previous one ended; report --require-complete exit 0"
           } > "$dir/result.tmp" && mv "$dir/result.tmp" "$dir/result.txt"
           cat "$dir/result.txt"
       - name: Backup/Restore drill of retail_dev
