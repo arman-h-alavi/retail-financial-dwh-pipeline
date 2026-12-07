@@ -2,22 +2,24 @@ import os
 
 import psycopg
 
-from .config import dbname
+from .config import db_name
 
 
-def connect(readonly: bool = False, autocommit: bool = False) -> psycopg.Connection:
-    """Connection to the current DATASET db. Session timezone is always UTC."""
-    user = "retail_ro" if readonly else "retail_etl"
-    pw_var = "RETAIL_RO_PASSWORD" if readonly else "RETAIL_ETL_PASSWORD"
-    conn = psycopg.connect(
-        host=os.getenv("PGHOST", "postgres"),
-        port=int(os.getenv("PGPORT", "5432")),
-        dbname=dbname(),
-        user=user,
-        password=os.getenv(pw_var, ""),
-        autocommit=autocommit,
-        options="-c timezone=UTC",
-    )
+def connect(ds: str | None = None, *, readonly: bool = False) -> psycopg.Connection:
+    """autocommit=False, session TZ = UTC. readonly=True uses role retail_ro (API_PG*)."""
     if readonly:
-        conn.read_only = True
+        user = os.getenv("API_PGUSER", "retail_ro")
+        password = os.getenv("API_PGPASSWORD", "")
+    else:
+        user = os.getenv("PGUSER", "retail_etl")
+        password = os.getenv("PGPASSWORD", "")
+    conn = psycopg.connect(
+        host=os.getenv("PGHOST", "localhost"),
+        port=int(os.getenv("PGPORT", "5432")),
+        dbname=db_name(ds),
+        user=user,
+        password=password,
+        autocommit=False,
+    )
+    conn.execute("SET TIME ZONE 'UTC'")
     return conn

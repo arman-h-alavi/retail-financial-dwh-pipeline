@@ -1,8 +1,9 @@
 import json
+import os
 
 
-def emit_summary(stage: str, batch_id: int, **counts: int) -> dict:
-    """Print the JSON summary as the LAST stdout line (read by ops.run_stage)."""
-    out = {"stage": stage, "batch_id": batch_id, **counts}
-    print(json.dumps(out, ensure_ascii=False), flush=True)
-    return out
+def emit_summary(stage: str, batch_id: int | None, **metrics) -> None:
+    """Print ONE single-line JSON as the last stdout line (contract 8.2)."""
+    out = {"stage": stage, "dataset": os.getenv("DATASET", "dev"), "batch_id": batch_id,
+           "status": "SUCCESS", **metrics}
+    print(json.dumps(out, ensure_ascii=False, separators=(",", ":")), flush=True)

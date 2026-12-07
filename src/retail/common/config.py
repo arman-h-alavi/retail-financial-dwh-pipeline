@@ -1,22 +1,21 @@
-"""Central config. DATASET: dev | standard | fixture | lab (env DATASET, default dev)."""
+"""Contract section 6. DATASET: dev | standard (default dev)."""
 import os
-from pathlib import Path
+import pathlib
 
-VALID = {"dev": "retail_dev", "standard": "retail_standard",
-         "fixture": "retail_fixture", "lab": "retail_lab"}
+_DATASETS = ("dev", "standard")
 
 
 def dataset() -> str:
     ds = os.getenv("DATASET", "dev")
-    if ds not in VALID:
-        raise ValueError(f"DATASET must be one of {sorted(VALID)}, got {ds!r}")
+    if ds not in _DATASETS:
+        raise ValueError(f"DATASET must be one of {_DATASETS}, got {ds!r}")
     return ds
 
 
-def dbname() -> str:
-    return VALID[dataset()]
+def db_name(ds: str | None = None) -> str:
+    return "retail_" + (ds or dataset())
 
 
-def data_dir() -> Path:
-    base = Path(os.getenv("DATA_ROOT", "data"))
-    return base / ("standard" if dataset() == "standard" else "dev")
+def data_dir(ds: str | None = None) -> pathlib.Path:
+    """Files live in DATA_DIR/<dataset>/ (DATA_DIR defaults to ./data)."""
+    return pathlib.Path(os.getenv("DATA_DIR", "data")) / (ds or dataset())

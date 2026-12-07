@@ -5,15 +5,15 @@ services:
     environment:
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-      RETAIL_ETL_PASSWORD: ${RETAIL_ETL_PASSWORD}
-      RETAIL_RO_PASSWORD: ${RETAIL_RO_PASSWORD}
+      ETL_PASSWORD: ${PGPASSWORD}
+      RO_PASSWORD: ${API_PGPASSWORD}
     ports: ["127.0.0.1:5432:5432"]
     volumes:
       - pgdata:/var/lib/postgresql/data
       - ./docker/initdb:/docker-entrypoint-initdb.d:ro
       - ./sql:/sql:ro
     healthcheck:
-      test: ["CMD-SHELL","pg_isready -U ${POSTGRES_USER} -d postgres"]
+      test: ["CMD-SHELL","pg_isready -U $${POSTGRES_USER} -d postgres"]
       interval: 5s
       timeout: 5s
       retries: 20
@@ -26,10 +26,12 @@ services:
     environment: &appenv
       PGHOST: postgres
       PGPORT: "5432"
+      PGUSER: retail_etl
+      PGPASSWORD: ${PGPASSWORD}
+      API_PGUSER: retail_ro
+      API_PGPASSWORD: ${API_PGPASSWORD}
       DATASET: ${DATASET:-dev}
-      DATA_ROOT: /data
-      RETAIL_ETL_PASSWORD: ${RETAIL_ETL_PASSWORD}
-      RETAIL_RO_PASSWORD: ${RETAIL_RO_PASSWORD}
+      DATA_DIR: /data
     volumes: ["./data:/data:ro"]
     depends_on: {postgres: {condition: service_healthy}}
     cpus: 2
