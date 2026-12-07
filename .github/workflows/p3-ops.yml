@@ -7,9 +7,14 @@
 #                plus Airflow's own dry run of both DAGs
 #   shell        bash -n and shellcheck on the scripts
 #   integration  PostgreSQL 16.6 with wal_level=logical, databases built from the repository's
-#                sql/00_common.sql; the acceptance scenarios with the stage double (--mock),
-#                once with the direct engine (dev and standard, plus Backup/Restore and the CDC
-#                lab) and once with the airflow engine (real backfills, LocalExecutor, dev)
+#                sql/00_common.sql, all with the stage double (--mock):
+#                  direct     the acceptance scenarios on dev and standard, a real SIGTERM to a
+#                             running stage and its recovery, Backup/Restore and the CDC lab
+#                  airflow    the acceptance scenarios with real backfills (LocalExecutor), one
+#                             job for dev and one for standard
+#                  scheduler  airflow scheduler after airflow dags unpause: three DagRuns in
+#                             order on dev and standard; on dev also a failed batch that blocks
+#                             the next one, then the recovery backfill of docs/03 section 6
 #
 # The stage double stands in for the commands of Persons 1, 2 and 4 and for the course data
 # (files generated below), so these jobs say nothing about the financial numbers.
@@ -151,7 +156,7 @@ jobs:
           done
 
   integration:
-    name: scenarios on PostgreSQL 16.6 (${{ matrix.engine }} engine, stage double)
+    name: ${{ matrix.engine }} on PostgreSQL 16.6 (${{ matrix.datasets }}, stage double)
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     strategy:
@@ -160,8 +165,16 @@ jobs:
         include:
           - engine: direct
             datasets: dev standard
+            artifact: p3-evidence-direct
           - engine: airflow
             datasets: dev
+            artifact: p3-evidence-airflow
+          - engine: airflow
+            datasets: standard
+            artifact: p3-evidence-airflow-standard
+          - engine: scheduler
+            datasets: dev standard
+            artifact: p3-evidence-scheduler
     env:
       # Throwaway credentials of a container that lives only as long as this job.
       PGHOST: 127.0.0.1
@@ -199,8 +212,8 @@ jobs:
         run: |
           pip install -r requirements.txt
           pip install -e .
-      - name: Install Airflow with its constraints, then the project (airflow engine)
-        if: matrix.engine == 'airflow'
+      - name: Install Airflow with its constraints, then the project (airflow engine and scheduler)
+        if: matrix.engine != 'direct'
         run: |
           pip install "apache-airflow[postgres]==${AIRFLOW_VERSION}" --constraint "${AIRFLOW_CONSTRAINTS}"
           pip install "psycopg[binary]==3.2.3"
@@ -279,11 +292,12 @@ jobs:
               print(f"{root}: {len(manifest['sha256'])} files")
           PY
       - name: Airflow metadata database
-        if: matrix.engine == 'airflow'
+        if: matrix.engine != 'direct'
         run: |
           airflow db migrate > /dev/null
           airflow dags list | grep retail_batch_pipeline_
       - name: Acceptance scenarios (interrupt, rerun, rca)
+        if: matrix.engine != 'scheduler'
         env:
           ENGINE: ${{ matrix.engine }}
           DATASETS: ${{ matrix.datasets }}
@@ -298,6 +312,312 @@ jobs:
               --evidence "$EVIDENCE/rca/$ENGINE-mock/$ds"
             python -m retail.ops.report
           done
+      - name: Real SIGTERM to a running stage, then recovery (dev)
+        if: matrix.engine == 'direct'
+        env:
+          DATASET: dev
+        run: |
+          python - "$EVIDENCE/signal/mock/dev" <<'PY'
+          # A transform is stopped with SIGTERM to its process group, as Airflow stops a task
+          # (docs/03 section 3), while its write is still uncommitted: the stage double holds its
+          # transaction open (RETAIL_OPS_MOCK_TX_DELAY) and the signal is sent only once the write
+          # shows as a lock. Then batch 2 is run again and batch 3 follows.
+          import os
+          import signal
+          import subprocess
+          import sys
+          import time
+          from pathlib import Path
+
+          from retail.ops.acceptance import BATCH_DATES, STAGES, runnable, stage_argv
+          from retail.ops.common_api import connect
+
+          HOLD = 30
+          LOCKED = """
+              SELECT count(*) FROM pg_locks
+              WHERE database = (SELECT oid FROM pg_database WHERE datname = current_database())
+                AND relation = 'ops.mock_stage_state'::regclass AND mode = 'RowExclusiveLock' AND granted
+                AND pid <> pg_backend_pid()
+          """
+          COMMITTED = "SELECT count(*) FROM ops.mock_stage_state WHERE batch_id = 2 AND stage = 'transform'"
+          RUNNING = "SELECT count(*) FROM ops.pipeline_run WHERE batch_id = 2 AND stage = 'transform' AND status = 'RUNNING'"
+          out = Path(sys.argv[1])
+          out.mkdir(parents=True, exist_ok=True)
+          (out / "result.txt").write_text("result=RUNNING\n", encoding="utf-8")
+          wrapper = None
+
+
+          def value(query):
+              with connect() as conn:
+                  return conn.execute(query).fetchone()[0]
+
+
+          def stage(name, batch, background=False, **extra):
+              env = dict(os.environ, BATCH_ID=str(batch), RETAIL_TRIGGERED_BY=f"ci_signal__{BATCH_DATES[batch]}", **extra)
+              argv = runnable(stage_argv(name, batch, True))
+              if background:  # A session of its own: the signal goes to its whole process group.
+                  return subprocess.Popen(argv, env=env, start_new_session=True)
+              code = subprocess.run(argv, env=env).returncode
+              if code != 0:
+                  raise SystemExit(f"batch {batch} {name} exited with code {code}")
+
+
+          def wait_for(what, check, timeout=60.0):
+              deadline = time.monotonic() + timeout
+              while not check():
+                  if time.monotonic() > deadline:
+                      raise SystemExit(f"timed out after {timeout:g} s waiting for {what}")
+                  time.sleep(0.2)
+
+
+          def scenario():
+              global wrapper
+              subprocess.run([sys.executable, "-m", "retail.ops.mock_stage", "reset", "--yes"], check=True)
+              for name in STAGES:
+                  stage(name, 1)
+              stage("ingest", 2)
+              stage("validate", 2)
+              wrapper = stage("transform", 2, background=True, RETAIL_OPS_MOCK_TX_DELAY=str(HOLD))
+              wait_for("the RUNNING attempt", lambda: value(RUNNING) == 1)
+              wait_for("the uncommitted write", lambda: value(LOCKED) > 0)
+              os.killpg(wrapper.pid, signal.SIGTERM)
+              stopped = time.monotonic()
+              code = wrapper.wait(timeout=60)
+              with connect() as conn:
+                  status, message = conn.execute("""
+                      SELECT status, message FROM ops.pipeline_run WHERE batch_id = 2 AND stage = 'transform'
+                      ORDER BY run_id DESC LIMIT 1""").fetchone()
+              if code != 128 + signal.SIGTERM or status != "FAILED" or "Interrupted by signal 15" not in (message or ""):
+                  raise SystemExit(f"expected exit code 143 and FAILED 'Interrupted by signal 15', got {code}, {status}, {message!r}")
+              rows_at_stop = value(COMMITTED)
+              wait_for("the end of the stopped transaction", lambda: value(LOCKED) == 0, timeout=30.0)
+              time.sleep(max(0.0, HOLD + 2 - (time.monotonic() - stopped)))  # Past the end of the hold.
+              rows_after_hold = value(COMMITTED)
+              if rows_at_stop or rows_after_hold:
+                  raise SystemExit(f"the stopped transform committed its write: {rows_at_stop}, {rows_after_hold}")
+              stage("transform", 2)
+              stage("reconcile", 2)
+              for name in STAGES:
+                  stage(name, 3)
+              with (out / "recovered_pipeline_status.txt").open("w", encoding="utf-8") as report:
+                  complete = subprocess.run([sys.executable, "-m", "retail.ops.report", "--require-complete"],
+                                            stdout=report).returncode
+              if complete != 0:
+                  raise SystemExit("batches 1-3 are not complete after the recovery (recovered_pipeline_status.txt)")
+              with connect() as conn:
+                  attempts = conn.execute("""
+                      SELECT run_id, status, coalesce(message, '') FROM ops.pipeline_run
+                      WHERE batch_id = 2 AND stage = 'transform' ORDER BY run_id""").fetchall()
+              (out / "transform_attempts.tsv").write_text(
+                  "run_id\tstatus\tmessage\n" + "".join(f"{r}\t{s}\t{m}\n" for r, s, m in attempts), encoding="utf-8")
+              return [
+                  ("scenario", "signal"), ("engine", "direct"), ("mode", "mock"), ("dataset", "dev"),
+                  ("stop", f"SIGTERM to the process group of the batch 2 transform while its write was uncommitted "
+                           f"(RETAIL_OPS_MOCK_TX_DELAY={HOLD})"),
+                  ("wrapper_exit_code", code), ("recorded", f"{status}: {message}"),
+                  ("committed_batch2_transform_rows", f"{rows_at_stop} at the stop, {rows_after_hold} after the hold"),
+                  ("recovery", "batch 2 transform and reconcile, then batch 3: report --require-complete exit 0"),
+              ]
+
+
+          try:
+              facts = scenario()
+          except BaseException as exc:
+              if wrapper is not None and wrapper.poll() is None:
+                  try:
+                      os.killpg(wrapper.pid, signal.SIGKILL)
+                  except ProcessLookupError:
+                      pass
+              (out / "result.txt").write_text(f"result=FAILED\nerror={exc}\n", encoding="utf-8")
+              raise
+          (out / "result.txt").write_text("result=PASSED\n" + "".join(f"{k}={v}\n" for k, v in facts), encoding="utf-8")
+          print((out / "result.txt").read_text(encoding="utf-8"))
+          PY
+      - name: Scheduler helper
+        if: matrix.engine == 'scheduler'
+        run: |
+          cat > "$RUNNER_TEMP/dagruns.py" <<'PY'
+          """python dagruns.py DAG_ID STATES TIMEOUT [--ordered]
+
+          Waits until the DagRuns of DAG_ID, ordered by logical date, have exactly the comma-separated
+          STATES, and prints them. Fails once every DagRun has finished in other states, or after
+          TIMEOUT seconds (0: look once). With --ordered, each DagRun must also have started only after
+          the one before it ended (a backfill that reuses DagRuns may keep their old start dates).
+          """
+          import sys
+          import time
+
+          from airflow.models import DagRun
+          from airflow.utils.session import create_session
+
+          dag_id, expected, timeout = sys.argv[1], sys.argv[2].split(","), float(sys.argv[3])
+          ordered = "--ordered" in sys.argv[4:]
+          deadline = time.monotonic() + timeout
+
+
+          def runs():
+              with create_session() as session:
+                  return [(run.execution_date, str(run.state), str(run.run_type), run.start_date, run.end_date)
+                          for run in session.query(DagRun).filter(DagRun.dag_id == dag_id).order_by(DagRun.execution_date)]
+
+
+          def iso(moment):
+              return "-" if moment is None else moment.isoformat()
+
+
+          while True:
+              found = runs()
+              states = [state for _, state, _, _, _ in found]
+              if states == expected:
+                  break
+              settled = len(states) >= len(expected) and all(state in ("success", "failed") for state in states)
+              if settled or time.monotonic() >= deadline:
+                  sys.exit(f"{dag_id}: DagRun states {states}, expected {expected}")
+              time.sleep(5)
+          for date, state, run_type, start, end in found:
+              print(f"{dag_id}  {iso(date)}  {state}  {run_type}  started={iso(start)}  ended={iso(end)}")
+          for (date, _, _, _, end), (later, _, _, start, _) in zip(found, found[1:]):
+              if ordered and (start is None or end is None or start < end):
+                  sys.exit(f"{dag_id}: the DagRun of {iso(later)} started before the one of {iso(date)} ended")
+          PY
+          cat > "$RUNNER_TEMP/scheduled_attempts.py" <<'PY'
+          """The 12 attempts of a healthy scheduler run: one per batch and stage, in order, all from scheduled DagRuns."""
+          import sys
+
+          from retail.ops.common_api import connect
+
+          with connect() as conn:
+              rows = conn.execute("SELECT batch_id, stage, status, triggered_by FROM ops.pipeline_run ORDER BY run_id").fetchall()
+          order = [(batch, stage) for batch, stage, _, _ in rows]
+          expected = [(batch, stage) for batch in (1, 2, 3) for stage in ("ingest", "validate", "transform", "reconcile")]
+          if order != expected or any(status != "SUCCESS" or not triggered_by.startswith("scheduled__")
+                                      for _, _, status, triggered_by in rows):
+              sys.exit(f"unexpected attempts: {rows}")
+          print("12 attempts, one per batch and stage, in batch and stage order, all SUCCESS, all from scheduled DagRuns")
+          PY
+      - name: Scheduler runs the three batches in order after unpause (dev and standard)
+        if: matrix.engine == 'scheduler'
+        env:
+          DATASETS: ${{ matrix.datasets }}
+        run: |
+          log=$AIRFLOW_HOME/logs/scheduler_healthy.log
+          mkdir -p "$AIRFLOW_HOME/logs"
+          airflow dags reserialize > /dev/null  # Registers the DAGs, paused (dags_are_paused_at_creation).
+          for ds in $DATASETS; do
+            dag=retail_batch_pipeline_$ds
+            mkdir -p "$EVIDENCE/scheduler/mock/$ds"
+            echo "result=RUNNING" > "$EVIDENCE/scheduler/mock/$ds/result.txt"
+            out=$(airflow dags unpause "$dag")
+            echo "$out"
+            grep -q "$dag" <<<"$out" || { echo "::error::airflow dags unpause did not find $dag"; exit 1; }
+          done
+          # The double, only in this throwaway scheduler: never in the team's services (docs/03 section 7.4).
+          RETAIL_OPS_MOCK=1 airflow scheduler > "$log" 2>&1 &
+          scheduler=$!
+          stop_scheduler() {
+            kill -TERM "$scheduler" 2>/dev/null || true
+            timeout 120 tail --pid="$scheduler" -f /dev/null || kill -KILL "$scheduler" 2>/dev/null || true
+          }
+          trap 'code=$?; stop_scheduler; if (( code )); then tail -n 80 "$log"; fi' EXIT
+          for ds in $DATASETS; do
+            python "$RUNNER_TEMP/dagruns.py" "retail_batch_pipeline_$ds" success,success,success 900 --ordered \
+              | tee "$EVIDENCE/scheduler/mock/$ds/healthy_dagruns.txt"
+          done
+          stop_scheduler
+          for ds in $DATASETS; do
+            dag=retail_batch_pipeline_$ds
+            dir=$EVIDENCE/scheduler/mock/$ds
+            airflow dags pause "$dag" > /dev/null
+            airflow dags list-runs -d "$dag" > "$dir/healthy_list_runs.txt"
+            DATASET=$ds python "$RUNNER_TEMP/scheduled_attempts.py" | tee "$dir/healthy_attempts.txt"
+            DATASET=$ds python -m retail.ops.report --require-complete > "$dir/healthy_pipeline_status.txt"
+            cat "$dir/healthy_pipeline_status.txt"
+            printf '%s\n' "result=PASSED" "scenario=scheduler" "engine=airflow scheduler, LocalExecutor" "mode=mock" \
+              "dataset=$ds" "healthy=airflow dags unpause; 3 scheduled DagRuns success, each started after the previous one ended; 12 attempts in order; report --require-complete exit 0" \
+              > "$dir/result.txt"
+          done
+      - name: Scheduler after a failed batch blocks the next one (dev)
+        if: matrix.engine == 'scheduler'
+        env:
+          DATASET: dev
+        run: |
+          dag=retail_batch_pipeline_$DATASET
+          dir=$EVIDENCE/scheduler/mock/$DATASET
+          log=$AIRFLOW_HOME/logs/scheduler_failure.log
+          { echo "result=RUNNING"; tail -n +2 "$dir/result.txt"; } > "$dir/result.tmp" && mv "$dir/result.tmp" "$dir/result.txt"
+          # Start again from nothing: no DagRun, no attempt and no state of the double.
+          airflow dags delete "$dag" --yes > /dev/null
+          airflow dags reserialize > /dev/null
+          python -m retail.ops.mock_stage reset --yes
+          out=$(airflow dags unpause "$dag")
+          echo "$out"
+          grep -q "$dag" <<<"$out" || { echo "::error::airflow dags unpause did not find $dag"; exit 1; }
+          # Every attempt of the batch 2 transform fails inside its transaction.
+          RETAIL_OPS_MOCK=1 FAIL_AT=transform FAIL_BATCH=2 airflow scheduler > "$log" 2>&1 &
+          scheduler=$!
+          stop_scheduler() {
+            kill -TERM "$scheduler" 2>/dev/null || true
+            timeout 120 tail --pid="$scheduler" -f /dev/null || kill -KILL "$scheduler" 2>/dev/null || true
+          }
+          trap 'code=$?; stop_scheduler; if (( code )); then tail -n 80 "$log"; fi' EXIT
+          python "$RUNNER_TEMP/dagruns.py" "$dag" success,failed,failed 900 --ordered | tee "$dir/failed_dagruns.txt"
+          stop_scheduler
+          airflow dags pause "$dag" > /dev/null
+          airflow dags list-runs -d "$dag" > "$dir/failed_list_runs.txt"
+          python -m retail.ops.report > "$dir/failed_pipeline_status.txt"
+          cat "$dir/failed_pipeline_status.txt"
+          python - <<'PY' | tee "$dir/failed_checks.txt"
+          import sys
+
+          from retail.ops.common_api import connect
+          from retail.ops.mock_stage import MARKER
+
+          BLOCKED = "Blocked: the previous batch has no successful DagRun in Airflow"
+          with connect() as conn:
+              rows = conn.execute(
+                  "SELECT batch_id, stage, status, coalesce(message, '') FROM ops.pipeline_run ORDER BY run_id").fetchall()
+          transform = [row for row in rows if row[:2] == (2, "transform")]
+          ingest = [row for row in rows if row[:2] == (3, "ingest")]
+          problems = []
+          if len(transform) != 3 or any(status != "FAILED" or MARKER not in message for *_, status, message in transform):
+              problems.append(f"batch 2 transform: expected 3 FAILED attempts with the controlled failure, got {transform}")
+          if len(ingest) != 3 or any(status != "FAILED" or not message.startswith(BLOCKED) for *_, status, message in ingest):
+              problems.append(f"batch 3 ingest: expected 3 attempts refused by the Airflow gate, got {ingest}")
+          if any(batch == 3 and stage != "ingest" for batch, stage, _, _ in rows):
+              problems.append("a later stage of batch 3 ran")
+          if any(status == "RUNNING" for _, _, status, _ in rows):
+              problems.append("an attempt is still RUNNING")
+          if problems:
+              sys.exit("\n".join(problems))
+          print("batch 2 transform: 3 FAILED attempts, each with the controlled failure")
+          print(f"batch 3 ingest: 3 FAILED attempts, each '{BLOCKED}'; no other stage of batch 3 ran; nothing RUNNING")
+          PY
+      - name: Recovery backfill of docs/03 section 6 after the failed batch (dev)
+        if: matrix.engine == 'scheduler'
+        env:
+          DATASET: dev
+        run: |
+          dag=retail_batch_pipeline_$DATASET
+          dir=$EVIDENCE/scheduler/mock/$DATASET
+          # Step 5 of docs/03 section 6, with the cause gone (no FAIL_AT) and the DAG paused.
+          AIRFLOW__SCHEDULER__SCHEDULE_AFTER_TASK_EXECUTION=False RETAIL_OPS_MOCK=1 \
+            airflow dags backfill "$dag" --start-date 2025-01-21T00:00:00+00:00 \
+            --end-date 2025-02-10T00:00:00+00:00 --reset-dagruns --yes 2>&1 | tee "$dir/recovered_backfill.txt"
+          if grep -q "Backfill cannot be created" "$dir/recovered_backfill.txt"; then
+            echo "::error::the recovery backfill did not run"
+            exit 1
+          fi
+          python "$RUNNER_TEMP/dagruns.py" "$dag" success,success,success 0 | tee "$dir/recovered_dagruns.txt"
+          airflow dags list-runs -d "$dag" > "$dir/recovered_list_runs.txt"
+          python -m retail.ops.report --require-complete > "$dir/recovered_pipeline_status.txt"
+          cat "$dir/recovered_pipeline_status.txt"
+          {
+            echo "result=PASSED"
+            tail -n +2 "$dir/result.txt"
+            echo "failure=FAIL_AT=transform FAIL_BATCH=2 in the scheduler: DagRun 2 failed after 3 transform attempts; DagRun 3 failed after 3 ingest attempts refused by the Airflow gate; no later stage of batch 3 ran; nothing left running"
+            echo "recovery=airflow dags backfill 2025-01-21..2025-02-10 --reset-dagruns on the paused DAG: 3 DagRuns success; report --require-complete exit 0"
+          } > "$dir/result.tmp" && mv "$dir/result.tmp" "$dir/result.txt"
+          cat "$dir/result.txt"
       - name: Backup/Restore drill of retail_dev
         if: matrix.engine == 'direct'
         run: DATASET=dev bash scripts/backup_restore.sh --mock --evidence "$EVIDENCE/backup/mock"
@@ -317,7 +637,7 @@ jobs:
         if: failure()
         run: docker logs retail-postgres 2>&1 | tail -n 200
       - name: Pack Airflow task logs
-        if: always() && matrix.engine == 'airflow'
+        if: always() && matrix.engine != 'direct'
         run: |
           # Task log paths hold the run id, and upload-artifact refuses the colons in it.
           if [[ -d "$AIRFLOW_HOME/logs" ]]; then
@@ -326,9 +646,9 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: p3-evidence-${{ matrix.engine }}
+          name: ${{ matrix.artifact }}
           path: |
             ${{ runner.temp }}/evidence
             ${{ runner.temp }}/airflow_task_logs.tar.gz
           if-no-files-found: ignore
-          retention-days: 14
+          retention-days: 90

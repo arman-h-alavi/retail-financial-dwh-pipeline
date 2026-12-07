@@ -425,3 +425,32 @@ def test_cli_rejects_incomplete_invocations(argv, monkeypatch):
     with pytest.raises(SystemExit) as error:
         run_stage.main(argv)
     assert error.value.code == 2
+
+
+@pytest.mark.parametrize("windows, expected", [(True, [sys.executable, "-m", "retail.dwh", "load"]),
+                                               (False, ["python", "-m", "retail.dwh", "load"])])
+def test_python_runs_with_this_interpreter_on_windows_only(monkeypatch, windows, expected):
+    monkeypatch.setattr(run_stage, "WINDOWS", windows)
+    assert run_stage._resolve(["python", "-m", "retail.dwh", "load"]) == expected
+
+
+def test_only_a_leading_bare_python_is_replaced(monkeypatch):
+    monkeypatch.setattr(run_stage, "WINDOWS", True)
+    for command in (["bash", "-c", "python -V"], ["pythonw", "-V"], ["/usr/bin/python3", "-V"], []):
+        assert run_stage._resolve(command) == command
+    for name in ("python3", "Python.EXE", "python3.exe"):
+        assert run_stage._resolve([name, "-V"]) == [sys.executable, "-V"]
+
+
+def test_command_and_follow_up_start_with_the_resolved_interpreter(transactions, monkeypatch):
+    monkeypatch.setattr(run_stage, "WINDOWS", True)
+    started = []
+    popen = run_stage.subprocess.Popen
+
+    def recording(command, **options):
+        started.append(command[0])
+        return popen(command, **options)
+
+    monkeypatch.setattr(run_stage.subprocess, "Popen", recording)
+    assert run_stage.run("transform", 1, ["python", "-c", "print('{}')"], ["python", "-c", "print('{}')"]) == 0
+    assert started == [sys.executable, sys.executable]

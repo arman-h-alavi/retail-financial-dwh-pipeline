@@ -33,7 +33,7 @@
 [batch 2 ingest attempt 1]
 $ python -m retail.ops.run_stage --stage ingest --batch 2 --require-previous-batch -- python -m retail.ops.mock_stage ingest
 SHA-256 mismatch for pos_batch_02.csv.gz: expected d79438c6dc4a0c4f4b6ee67a8587e285d14f04bf02e80ef13561eec622a943fb, got 99c068d10476eb155b4c189fda6f3d510d105c373dbe3df5c2bacb048ea0b3c0
-{"stage": "ingest", "dataset": "dev", "batch_id": 2, "status": "FAILED", "rows_in": null, …, "message": "MOCK stage double: SHA-256 mismatch for pos_batch_02.csv.gz: expected d79438c6…, got 99c068d1…"}
+{"stage": "ingest", "batch_id": 2, "status": "FAILED", "rows_in": null, …, "message": "MOCK stage double: SHA-256 mismatch for pos_batch_02.csv.gz: expected d79438c6…, got 99c068d1…"}
 ingest batch 2: MOCK stage double: SHA-256 mismatch for pos_batch_02.csv.gz: expected d79438c6…, got 99c068d1… | Command exited with code 1
 exit_code=1
 ```

@@ -38,6 +38,8 @@ WRITE_DELAY = 2.0
 BLOCKED_CODE = 3  # Exit code of an attempt that an ordering gate refused.
 NO_SUMMARY = "Missing or invalid JSON summary on the last stdout line"
 ORPHANED = "No final status was recorded for this attempt (worker killed or status write lost)"
+WINDOWS = os.name == "nt"
+PYTHON_NAMES = {"python", "python3", "python.exe", "python3.exe"}
 
 
 @dataclass
@@ -115,6 +117,18 @@ def _drain(stream, tail: deque) -> None:
         pass
 
 
+def _resolve(command: list[str]) -> list[str]:
+    """On Windows, run a leading ``python`` with the interpreter that runs this wrapper.
+
+    Without a shell, Windows looks a bare ``python`` up in the folder of the running program
+    before PATH; for a virtual environment that is the base installation, which lacks the
+    project's packages. On Linux the command stays as it is: there the image and PATH decide.
+    """
+    if WINDOWS and command and command[0].lower() in PYTHON_NAMES:
+        return [sys.executable, *command[1:]]
+    return command
+
+
 def _summary(line: str) -> dict | None:
     try:
         value = json.loads(line)
@@ -128,7 +142,7 @@ def _execute(command: list[str]) -> Result:
         return Result(128 + interruption.signum,
                       notes=[f"Interrupted by signal {interruption.signum} before the command started"])
     try:
-        process = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+        process = subprocess.Popen(_resolve(command), stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                                    encoding="utf-8", errors="replace")
     except FileNotFoundError as exc:
         return Result(127, notes=[f"Cannot start the command: {exc}"])

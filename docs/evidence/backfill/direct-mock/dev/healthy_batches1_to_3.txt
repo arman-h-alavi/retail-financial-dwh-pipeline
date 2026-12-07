@@ -1,75 +1,75 @@
 [batch 1 ingest attempt 1]
 $ python -m retail.ops.run_stage --stage ingest --batch 1 --require-previous-batch -- python -m retail.ops.mock_stage ingest
-{"stage": "ingest", "dataset": "dev", "batch_id": 1, "status": "SUCCESS", "rows_in": 3505, "rows_valid": 3505, "rows_rejected": 0, "rows_duplicate": 0, "duration_s": 0.266, "message": "MOCK stage double: no team code ran"}
+{"stage": "ingest", "batch_id": 1, "status": "SUCCESS", "rows_in": 3505, "rows_valid": 3505, "rows_rejected": 0, "rows_duplicate": 0, "duration_s": 0.235, "message": "MOCK stage double: no team code ran"}
 ingest batch 1: MOCK stage double: no team code ran
 exit_code=0
 
 [batch 1 validate attempt 1]
 $ python -m retail.ops.run_stage --stage validate --batch 1 -- python -m retail.ops.mock_stage validate
-{"stage": "validate", "dataset": "dev", "batch_id": 1, "status": "SUCCESS", "rows_in": 3505, "rows_valid": 3505, "rows_rejected": 0, "rows_duplicate": 0, "duration_s": 0.235, "message": "MOCK stage double: no team code ran"}
+{"stage": "validate", "batch_id": 1, "status": "SUCCESS", "rows_in": 3505, "rows_valid": 3505, "rows_rejected": 0, "rows_duplicate": 0, "duration_s": 0.234, "message": "MOCK stage double: no team code ran"}
 validate batch 1: MOCK stage double: no team code ran
 exit_code=0
 
 [batch 1 transform attempt 1]
 $ python -m retail.ops.run_stage --stage transform --batch 1 --then 'python -m retail.ops.mock_stage mart' -- python -m retail.ops.mock_stage transform
-{"stage": "transform", "dataset": "dev", "batch_id": 1, "status": "SUCCESS", "rows_in": 3505, "rows_valid": 3505, "rows_rejected": 0, "rows_duplicate": 0, "duration_s": 0.25, "message": "MOCK stage double: no team code ran"}
-{"stage": "mart", "dataset": "dev", "batch_id": 1, "status": "SUCCESS", "rows_in": 3505, "rows_valid": 3505, "rows_rejected": 0, "rows_duplicate": 0, "duration_s": 0.235, "message": "MOCK stage double: no team code ran"}
+{"stage": "transform", "batch_id": 1, "status": "SUCCESS", "rows_in": 3505, "rows_valid": 3505, "rows_rejected": 0, "rows_duplicate": 0, "duration_s": 0.234, "message": "MOCK stage double: no team code ran"}
+{"stage": "mart", "batch_id": 1, "status": "SUCCESS", "rows_in": 3505, "rows_valid": 3505, "rows_rejected": 0, "rows_duplicate": 0, "duration_s": 0.235, "message": "MOCK stage double: no team code ran"}
 transform batch 1: MOCK stage double: no team code ran | Follow-up: MOCK stage double: no team code ran
 exit_code=0
 
 [batch 1 reconcile attempt 1]
 $ python -m retail.ops.run_stage --stage reconcile --batch 1 -- python -m retail.ops.mock_stage reconcile
-{"stage": "reconcile", "dataset": "dev", "batch_id": 1, "status": "SUCCESS", "rows_in": 3505, "rows_valid": 3505, "rows_rejected": 0, "rows_duplicate": 0, "duration_s": 0.234, "message": "MOCK stage double: no team code ran"}
+{"stage": "reconcile", "batch_id": 1, "status": "SUCCESS", "rows_in": 3505, "rows_valid": 3505, "rows_rejected": 0, "rows_duplicate": 0, "duration_s": 0.234, "message": "MOCK stage double: no team code ran"}
 reconcile batch 1: MOCK stage double: no team code ran
 exit_code=0
 
 [batch 2 ingest attempt 1]
 $ python -m retail.ops.run_stage --stage ingest --batch 2 --require-previous-batch -- python -m retail.ops.mock_stage ingest
-{"stage": "ingest", "dataset": "dev", "batch_id": 2, "status": "SUCCESS", "rows_in": 3559, "rows_valid": 3559, "rows_rejected": 0, "rows_duplicate": 0, "duration_s": 0.266, "message": "MOCK stage double: no team code ran"}
+{"stage": "ingest", "batch_id": 2, "status": "SUCCESS", "rows_in": 3559, "rows_valid": 3559, "rows_rejected": 0, "rows_duplicate": 0, "duration_s": 0.25, "message": "MOCK stage double: no team code ran"}
 ingest batch 2: MOCK stage double: no team code ran
 exit_code=0
 
 [batch 2 validate attempt 1]
 $ python -m retail.ops.run_stage --stage validate --batch 2 -- python -m retail.ops.mock_stage validate
-{"stage": "validate", "dataset": "dev", "batch_id": 2, "status": "SUCCESS", "rows_in": 3559, "rows_valid": 3559, "rows_rejected": 0, "rows_duplicate": 0, "duration_s": 0.235, "message": "MOCK stage double: no team code ran"}
+{"stage": "validate", "batch_id": 2, "status": "SUCCESS", "rows_in": 3559, "rows_valid": 3559, "rows_rejected": 0, "rows_duplicate": 0, "duration_s": 0.235, "message": "MOCK stage double: no team code ran"}
 validate batch 2: MOCK stage double: no team code ran
 exit_code=0
 
 [batch 2 transform attempt 1]
 $ python -m retail.ops.run_stage --stage transform --batch 2 --then 'python -m retail.ops.mock_stage mart' -- python -m retail.ops.mock_stage transform
-{"stage": "transform", "dataset": "dev", "batch_id": 2, "status": "SUCCESS", "rows_in": 3559, "rows_valid": 3559, "rows_rejected": 0, "rows_duplicate": 0, "duration_s": 0.25, "message": "MOCK stage double: no team code ran"}
-{"stage": "mart", "dataset": "dev", "batch_id": 2, "status": "SUCCESS", "rows_in": 3559, "rows_valid": 3559, "rows_rejected": 0, "rows_duplicate": 0, "duration_s": 0.25, "message": "MOCK stage double: no team code ran"}
+{"stage": "transform", "batch_id": 2, "status": "SUCCESS", "rows_in": 3559, "rows_valid": 3559, "rows_rejected": 0, "rows_duplicate": 0, "duration_s": 0.25, "message": "MOCK stage double: no team code ran"}
+{"stage": "mart", "batch_id": 2, "status": "SUCCESS", "rows_in": 3559, "rows_valid": 3559, "rows_rejected": 0, "rows_duplicate": 0, "duration_s": 0.235, "message": "MOCK stage double: no team code ran"}
 transform batch 2: MOCK stage double: no team code ran | Follow-up: MOCK stage double: no team code ran
 exit_code=0
 
 [batch 2 reconcile attempt 1]
 $ python -m retail.ops.run_stage --stage reconcile --batch 2 -- python -m retail.ops.mock_stage reconcile
-{"stage": "reconcile", "dataset": "dev", "batch_id": 2, "status": "SUCCESS", "rows_in": 3559, "rows_valid": 3559, "rows_rejected": 0, "rows_duplicate": 0, "duration_s": 0.234, "message": "MOCK stage double: no team code ran"}
+{"stage": "reconcile", "batch_id": 2, "status": "SUCCESS", "rows_in": 3559, "rows_valid": 3559, "rows_rejected": 0, "rows_duplicate": 0, "duration_s": 0.234, "message": "MOCK stage double: no team code ran"}
 reconcile batch 2: MOCK stage double: no team code ran
 exit_code=0
 
 [batch 3 ingest attempt 1]
 $ python -m retail.ops.run_stage --stage ingest --batch 3 --require-previous-batch -- python -m retail.ops.mock_stage ingest
-{"stage": "ingest", "dataset": "dev", "batch_id": 3, "status": "SUCCESS", "rows_in": 3536, "rows_valid": 3536, "rows_rejected": 0, "rows_duplicate": 0, "duration_s": 0.25, "message": "MOCK stage double: no team code ran"}
+{"stage": "ingest", "batch_id": 3, "status": "SUCCESS", "rows_in": 3536, "rows_valid": 3536, "rows_rejected": 0, "rows_duplicate": 0, "duration_s": 0.234, "message": "MOCK stage double: no team code ran"}
 ingest batch 3: MOCK stage double: no team code ran
 exit_code=0
 
 [batch 3 validate attempt 1]
 $ python -m retail.ops.run_stage --stage validate --batch 3 -- python -m retail.ops.mock_stage validate
-{"stage": "validate", "dataset": "dev", "batch_id": 3, "status": "SUCCESS", "rows_in": 3536, "rows_valid": 3536, "rows_rejected": 0, "rows_duplicate": 0, "duration_s": 0.235, "message": "MOCK stage double: no team code ran"}
+{"stage": "validate", "batch_id": 3, "status": "SUCCESS", "rows_in": 3536, "rows_valid": 3536, "rows_rejected": 0, "rows_duplicate": 0, "duration_s": 0.234, "message": "MOCK stage double: no team code ran"}
 validate batch 3: MOCK stage double: no team code ran
 exit_code=0
 
 [batch 3 transform attempt 1]
 $ python -m retail.ops.run_stage --stage transform --batch 3 --then 'python -m retail.ops.mock_stage mart' -- python -m retail.ops.mock_stage transform
-{"stage": "transform", "dataset": "dev", "batch_id": 3, "status": "SUCCESS", "rows_in": 3536, "rows_valid": 3536, "rows_rejected": 0, "rows_duplicate": 0, "duration_s": 0.235, "message": "MOCK stage double: no team code ran"}
-{"stage": "mart", "dataset": "dev", "batch_id": 3, "status": "SUCCESS", "rows_in": 3536, "rows_valid": 3536, "rows_rejected": 0, "rows_duplicate": 0, "duration_s": 0.234, "message": "MOCK stage double: no team code ran"}
+{"stage": "transform", "batch_id": 3, "status": "SUCCESS", "rows_in": 3536, "rows_valid": 3536, "rows_rejected": 0, "rows_duplicate": 0, "duration_s": 0.234, "message": "MOCK stage double: no team code ran"}
+{"stage": "mart", "batch_id": 3, "status": "SUCCESS", "rows_in": 3536, "rows_valid": 3536, "rows_rejected": 0, "rows_duplicate": 0, "duration_s": 0.234, "message": "MOCK stage double: no team code ran"}
 transform batch 3: MOCK stage double: no team code ran | Follow-up: MOCK stage double: no team code ran
 exit_code=0
 
 [batch 3 reconcile attempt 1]
 $ python -m retail.ops.run_stage --stage reconcile --batch 3 -- python -m retail.ops.mock_stage reconcile
-{"stage": "reconcile", "dataset": "dev", "batch_id": 3, "status": "SUCCESS", "rows_in": 3536, "rows_valid": 3536, "rows_rejected": 0, "rows_duplicate": 0, "duration_s": 0.234, "message": "MOCK stage double: no team code ran"}
+{"stage": "reconcile", "batch_id": 3, "status": "SUCCESS", "rows_in": 3536, "rows_valid": 3536, "rows_rejected": 0, "rows_duplicate": 0, "duration_s": 0.235, "message": "MOCK stage double: no team code ran"}
 reconcile batch 3: MOCK stage double: no team code ran
 exit_code=0
 

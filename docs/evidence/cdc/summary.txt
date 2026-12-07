@@ -1,7 +1,7 @@
-captured_at_utc=2026-12-07T14:09:30Z
+captured_at_utc=2026-12-07T20:42:11Z
 database=retail_lab
 wal_level=logical
-slot=retail_cdc_1513_4173 (temporary, plugin test_decoding)
+slot=retail_cdc_986_17871 (temporary, plugin test_decoding)
 ok: exactly three events were decoded for this run
 ok: INSERT has an LSN and the new row
 ok: UPDATE has an LSN, the row before (old-key) and the row after (new-tuple)

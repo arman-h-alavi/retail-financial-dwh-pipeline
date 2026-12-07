@@ -1,32 +1,32 @@
 [batch 2 ingest attempt 1]
 $ python -m retail.ops.run_stage --stage ingest --batch 2 --require-previous-batch -- python -m retail.ops.mock_stage ingest
-{"stage": "ingest", "dataset": "dev", "batch_id": 2, "status": "SUCCESS", "rows_in": 3559, "rows_valid": 3559, "rows_rejected": 0, "rows_duplicate": 0, "duration_s": 0.235, "message": "MOCK stage double: no team code ran"}
+{"stage": "ingest", "batch_id": 2, "status": "SUCCESS", "rows_in": 3559, "rows_valid": 3559, "rows_rejected": 0, "rows_duplicate": 0, "duration_s": 0.25, "message": "MOCK stage double: no team code ran"}
 ingest batch 2: MOCK stage double: no team code ran
 exit_code=0
 
 [batch 2 validate attempt 1]
 $ python -m retail.ops.run_stage --stage validate --batch 2 -- python -m retail.ops.mock_stage validate
-{"stage": "validate", "dataset": "dev", "batch_id": 2, "status": "SUCCESS", "rows_in": 3559, "rows_valid": 3559, "rows_rejected": 0, "rows_duplicate": 0, "duration_s": 0.25, "message": "MOCK stage double: no team code ran"}
+{"stage": "validate", "batch_id": 2, "status": "SUCCESS", "rows_in": 3559, "rows_valid": 3559, "rows_rejected": 0, "rows_duplicate": 0, "duration_s": 0.234, "message": "MOCK stage double: no team code ran"}
 validate batch 2: MOCK stage double: no team code ran
 exit_code=0
 
 [batch 2 transform attempt 1]
 $ python -m retail.ops.run_stage --stage transform --batch 2 --then 'python -m retail.ops.mock_stage mart' -- python -m retail.ops.mock_stage transform
-Controlled failure inside the transform transaction (stage=transform, batch=2, fault=29f00d6e943e478c950bbf4b2367b82a)
-{"stage": "transform", "dataset": "dev", "batch_id": 2, "status": "FAILED", "rows_in": 3559, "rows_valid": null, "rows_rejected": null, "rows_duplicate": null, "duration_s": 0.266, "message": "MOCK stage double: Controlled failure inside the transform transaction (stage=transform, batch=2, fault=29f00d6e943e478c950bbf4b2367b82a)"}
-transform batch 2: MOCK stage double: Controlled failure inside the transform transaction (stage=transform, batch=2, fault=29f00d6e943e478c950bbf4b2367b82a) | Command exited with code 1
+Controlled failure inside the transform transaction (stage=transform, batch=2, fault=5de3bae893bb4419b400e836b72e6f9a)
+{"stage": "transform", "batch_id": 2, "status": "FAILED", "rows_in": 3559, "rows_valid": null, "rows_rejected": null, "rows_duplicate": null, "duration_s": 0.266, "message": "MOCK stage double: Controlled failure inside the transform transaction (stage=transform, batch=2, fault=5de3bae893bb4419b400e836b72e6f9a)"}
+transform batch 2: MOCK stage double: Controlled failure inside the transform transaction (stage=transform, batch=2, fault=5de3bae893bb4419b400e836b72e6f9a) | Command exited with code 1
 exit_code=1
 
 [batch 2 transform attempt 2]
 $ python -m retail.ops.run_stage --stage transform --batch 2 --then 'python -m retail.ops.mock_stage mart' -- python -m retail.ops.mock_stage transform
-{"stage": "transform", "dataset": "dev", "batch_id": 2, "status": "SUCCESS", "rows_in": 3559, "rows_valid": 3559, "rows_rejected": 0, "rows_duplicate": 0, "duration_s": 0.266, "message": "MOCK stage double: no team code ran"}
-{"stage": "mart", "dataset": "dev", "batch_id": 2, "status": "SUCCESS", "rows_in": 3559, "rows_valid": 3559, "rows_rejected": 0, "rows_duplicate": 0, "duration_s": 0.234, "message": "MOCK stage double: no team code ran"}
+{"stage": "transform", "batch_id": 2, "status": "SUCCESS", "rows_in": 3559, "rows_valid": 3559, "rows_rejected": 0, "rows_duplicate": 0, "duration_s": 0.25, "message": "MOCK stage double: no team code ran"}
+{"stage": "mart", "batch_id": 2, "status": "SUCCESS", "rows_in": 3559, "rows_valid": 3559, "rows_rejected": 0, "rows_duplicate": 0, "duration_s": 0.234, "message": "MOCK stage double: no team code ran"}
 transform batch 2: MOCK stage double: no team code ran | Follow-up: MOCK stage double: no team code ran
 exit_code=0
 
 [batch 2 reconcile attempt 1]
 $ python -m retail.ops.run_stage --stage reconcile --batch 2 -- python -m retail.ops.mock_stage reconcile
-{"stage": "reconcile", "dataset": "dev", "batch_id": 2, "status": "SUCCESS", "rows_in": 3559, "rows_valid": 3559, "rows_rejected": 0, "rows_duplicate": 0, "duration_s": 0.25, "message": "MOCK stage double: no team code ran"}
+{"stage": "reconcile", "batch_id": 2, "status": "SUCCESS", "rows_in": 3559, "rows_valid": 3559, "rows_rejected": 0, "rows_duplicate": 0, "duration_s": 0.234, "message": "MOCK stage double: no team code ran"}
 reconcile batch 2: MOCK stage double: no team code ran
 exit_code=0
 

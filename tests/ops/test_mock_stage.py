@@ -62,7 +62,8 @@ def stage(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(mock_stage, "connect", database.connect)
     monkeypatch.setattr(mock_stage, "data_dir", lambda: root)
     monkeypatch.setenv("RETAIL_OPS_MOCK_DELAY", "0")
-    for name in ("FAIL_AT", "FAIL_BATCH", "RETAIL_OPS_FAIL_ONCE", "RETAIL_OPS_FAULT_ID", "BATCH_ID"):
+    for name in ("FAIL_AT", "FAIL_BATCH", "RETAIL_OPS_FAIL_ONCE", "RETAIL_OPS_FAULT_ID", "BATCH_ID",
+                 "RETAIL_OPS_MOCK_TX_DELAY"):
         monkeypatch.delenv(name, raising=False)
 
     def run(*argv):
@@ -123,6 +124,34 @@ def test_fail_once_fails_only_the_first_attempt_of_a_fault(stage, monkeypatch):
     assert stage.run("transform", "--batch", "2")[0] == 0  # The retry succeeds.
     monkeypatch.setenv("RETAIL_OPS_FAULT_ID", "run-b")
     assert stage.run("transform", "--batch", "2")[0] == 1  # A new fault id fails once again.
+
+
+def test_transaction_delay_keeps_the_write_uncommitted(stage, monkeypatch):
+    slept = []
+    monkeypatch.setattr(mock_stage.time, "sleep", lambda seconds: slept.append((seconds, dict(stage.database.state))))
+    stage.run("ingest", "--batch", "1")
+    assert slept == [(0.0, {})]  # Without the variable only the simulated work time passes.
+    monkeypatch.setenv("RETAIL_OPS_MOCK_TX_DELAY", "1.5")
+    slept.clear()
+    assert stage.run("validate", "--batch", "1")[0] == 0
+    # The second pause falls between the write and the commit: nothing of this stage is committed yet.
+    assert [seconds for seconds, _ in slept] == [0.0, 1.5]
+    assert (1, "validate") not in slept[1][1]
+    assert (1, "validate") in stage.database.state
+
+
+def test_a_stop_during_the_transaction_delay_commits_nothing(stage, monkeypatch):
+    stage.run("ingest", "--batch", "2")
+    monkeypatch.setenv("RETAIL_OPS_MOCK_TX_DELAY", "30")
+
+    def stopped(seconds):
+        if seconds == 30:
+            raise KeyboardInterrupt  # Stands in for the stop; SIGTERM ends the process at this point.
+
+    monkeypatch.setattr(mock_stage.time, "sleep", stopped)
+    with pytest.raises(KeyboardInterrupt):
+        mock_stage.main(["validate", "--batch", "2"])
+    assert set(stage.database.state) == {(2, "ingest")}
 
 
 def test_double_refuses_to_run_next_to_real_data(stage):

@@ -16,6 +16,8 @@ Controlled failures:
     FAIL_AT=<stage> FAIL_BATCH=<n>      fail inside the stage transaction on every attempt
     RETAIL_OPS_FAIL_ONCE=1              fail only on the first attempt for RETAIL_OPS_FAULT_ID
     RETAIL_OPS_MOCK_DELAY=<seconds>     simulated work time (default 0.2)
+    RETAIL_OPS_MOCK_TX_DELAY=<seconds>  keep the stage transaction open after its write (default 0),
+                                        so that a stop sent meanwhile has a write to roll back
 """
 
 import argparse
@@ -136,6 +138,10 @@ def _apply(stage: str, batch: int, rows: int) -> None:
             ON CONFLICT (batch_id, stage) DO UPDATE
             SET rows_in = EXCLUDED.rows_in, synthetic_kpi = EXCLUDED.synthetic_kpi
         """, (batch, stage, rows, batch * rows))
+        hold = float(os.getenv("RETAIL_OPS_MOCK_TX_DELAY") or 0)
+        if hold > 0:
+            # The write is still uncommitted: a stop that arrives now must leave nothing behind.
+            time.sleep(hold)
         if _fails(stage, batch):
             # Raised after the write and before the commit: the write above is rolled back.
             raise ValueError(_failure_message(stage, batch))
