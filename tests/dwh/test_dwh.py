@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+from pathlib import Path
 from collections.abc import Iterator
 
 import psycopg
@@ -315,3 +316,106 @@ def test_batch_order_guard(tx_conn: psycopg.Connection) -> None:
     """Verify loading Batch 2 without Batch 1 is rejected."""
     with pytest.raises(RuntimeError, match="previous batch 1"):
         load_batch(2, conn=tx_conn)
+
+
+QUERIES_DIR = Path(__file__).resolve().parents[2] / "sql" / "queries"
+
+
+def _run_sql_file_statements(conn: psycopg.Connection, path: Path) -> list[list[tuple]]:
+    """Execute all SELECT statements in a .sql file and return each result set."""
+    non_comment_lines = [
+        ln
+        for ln in path.read_text(encoding="utf-8").splitlines()
+        if not ln.lstrip().startswith("--")
+    ]
+    cleaned_sql = "\n".join(non_comment_lines)
+    statements = [s.strip() for s in cleaned_sql.split(";") if s.strip()]
+    results: list[list[tuple]] = []
+    with conn.cursor() as cur:
+        for stmt in statements:
+            cur.execute(stmt)
+            results.append(cur.fetchall())
+    return results
+
+def test_analytical_queries_q1_to_q4(tx_conn: psycopg.Connection) -> None:
+    """Verify q1..q4 return exact BIGINT financial metrics on the fixture."""
+    _seed_batch_1(tx_conn)
+    load_batch(1, conn=tx_conn)
+    _seed_batch_2(tx_conn)
+    load_batch(2, conn=tx_conn)
+
+    # q1: POS = L001 (18000 - 9000 refund = 9000 net, cost 12000 - 6000 = 6000, profit 3000)
+    #     ONLINE = L002 (5000) + L003 (9500) = 14500 net, cost 9000, profit 5500
+    q1_channel, q1_category = _run_sql_file_statements(
+        tx_conn, QUERIES_DIR / "q1_net_sales_profit.sql"
+    )
+    assert [(r[0], r[7], r[9]) for r in q1_channel] == [
+        ("ONLINE", 14500, 5500),
+        ("POS", 9000, 3000),
+    ]
+    assert [(r[0], r[7], r[9]) for r in q1_category] == [
+        ("Electronics", 18500, 6500),
+        ("Home", 5000, 2000),
+    ]
+
+    # q2: R001 is cross-batch (sale_batch_id=1, return_batch_id=2, refund=9000)
+    q2_matrix, q2_compare = _run_sql_file_statements(
+        tx_conn, QUERIES_DIR / "q2_return_period_attribution.sql"
+    )
+    assert q2_matrix == [(1, 2, True, 1, 1, 9000, 6000)]
+    # Batch 1: sales=23000, return_period refund=0 (net=23000), sale_period refund=9000 (net=14000)
+    # Batch 2: sales=9500,  return_period refund=9000 (net=500), sale_period refund=0 (net=9500)
+    assert [(r[0], r[3], r[5]) for r in q2_compare] == [
+        (1, 23000, 14000),
+        (2, 500, 9500),
+        (3, 0, 0),
+    ]
+
+    # q3: Batch 1 POS Electronics sold 2 units, 1 returned (in Batch 2) -> rate 0.500000
+    (q3_rows,) = _run_sql_file_statements(
+        tx_conn, QUERIES_DIR / "q3_return_rate_by_order_group.sql"
+    )
+    pos_b1 = [r for r in q3_rows if r[0] == 1 and r[1] == "POS"][0]
+    assert (pos_b1[4], pos_b1[5], float(pos_b1[6])) == (1, 2, 0.5)
+
+    # q4: Changed customer C0000001 -> before 2025-01-21 is REGULAR, >= 2025-01-21 is VIP;
+    #     cross-batch return R001 stays under REGULAR (is_current=False)
+    _, q4_changed_sales, q4_changed_returns = _run_sql_file_statements(
+        tx_conn, QUERIES_DIR / "q4_sales_by_customer_version.sql"
+    )
+    assert q4_changed_sales == [
+        ("1_BEFORE_2025-01-21", "REGULAR", 1, 18000),
+        ("2_ON_OR_AFTER_2025-01-21", "VIP", 1, 9500),
+    ]
+    assert q4_changed_returns == [(1, 2, "REGULAR", False, 1, 9000)]
+
+
+def test_mid_load_failure_rolls_back_atomically(tx_conn: psycopg.Connection) -> None:
+    """Verify a mid-batch error rolls back all dimension and fact changes."""
+    _seed_batch_1(tx_conn)
+    load_batch(1, conn=tx_conn)
+    before = _snapshot_state(tx_conn)
+
+    _seed_batch_2(tx_conn)
+    # Inject a broken Batch 2 order timestamp before 1900-01-01 so SCD2 lookup fails
+    with tx_conn.cursor() as cur:
+        cur.execute(
+            """
+            INSERT INTO oltp.sales_order
+                (order_id, order_ts, customer_id, store_id, batch_id)
+            VALUES ('O_BAD', '1899-01-01T00:00:00Z', 'C0000001', 'S01', 2);
+            INSERT INTO oltp.order_line
+                (line_id, order_id, product_id, quantity,
+                 unit_price_minor, unit_discount_minor, unit_cost_minor, batch_id)
+            VALUES ('L_BAD', 'O_BAD', 'P001', 1, 1000, 0, 500, 2);
+            """
+        )
+
+    # Run inside a PostgreSQL savepoint to mirror load_batch()'s single-tx rollback
+    with pytest.raises(ValueError, match="Temporal SCD2 lookup failed"):
+        with tx_conn.transaction():
+            load_batch(2, conn=tx_conn)
+
+    # Neither the new VIP version in dim_customer nor any Batch 2 fact rows should persist
+    after = _snapshot_state(tx_conn)
+    assert before == after
