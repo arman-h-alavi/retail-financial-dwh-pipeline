@@ -12,4 +12,4 @@ make test
 - Never mix dev and standard: choose with `DATASET=dev|standard`.
 - Postgres is bound to 127.0.0.1 only. Image tags are pinned; no `latest`.
 
-> Status: skeleton. `ops.*` DDL is a placeholder until synced with 00_TEAM_CONTRACT.md.
+> `sql/00_common.sql` follows contract section 7.5. `ops.v_*` views belong to Person 3.
