@@ -1,0 +1,324 @@
+# CI of Person 3's part (dags/, src/retail/ops/, tests/ops/, scripts/test_*.sh,
+# scripts/backup_restore.sh, cdc_lab/, sql/90_cdc_lab.sql). .github/ belongs to Person 5: this file
+# can be folded into ci.yml (issue #3) once that exists. Every job runs on Linux.
+#
+#   unit         ruff and tests/ops with the team's pinned requirements (no Airflow)
+#   airflow      tests/ops with Airflow 2.10.5 (the DAG tests run instead of being skipped),
+#                plus Airflow's own dry run of both DAGs
+#   shell        bash -n and shellcheck on the scripts
+#   integration  PostgreSQL 16.6 with wal_level=logical, databases built from the repository's
+#                sql/00_common.sql; the acceptance scenarios with the stage double (--mock),
+#                once with the direct engine (dev and standard, plus Backup/Restore and the CDC
+#                lab) and once with the airflow engine (real backfills, LocalExecutor, dev)
+#
+# The stage double stands in for the commands of Persons 1, 2 and 4 and for the course data
+# (files generated below), so these jobs say nothing about the financial numbers.
+
+name: p3-ops
+
+on:
+  pull_request:
+    paths:
+      - "dags/**"
+      - "cdc_lab/**"
+      - "sql/00_common.sql"
+      - "sql/90_cdc_lab.sql"
+      - "src/retail/common/**"
+      - "src/retail/ops/**"
+      - "scripts/test_*.sh"
+      - "scripts/backup_restore.sh"
+      - "tests/ops/**"
+      - "requirements.txt"
+      - "pyproject.toml"
+      - ".github/workflows/p3-ops.yml"
+  push:
+    branches: [main]
+    paths:
+      - "dags/**"
+      - "cdc_lab/**"
+      - "sql/00_common.sql"
+      - "sql/90_cdc_lab.sql"
+      - "src/retail/common/**"
+      - "src/retail/ops/**"
+      - "scripts/test_*.sh"
+      - "scripts/backup_restore.sh"
+      - "tests/ops/**"
+      - "requirements.txt"
+      - "pyproject.toml"
+      - ".github/workflows/p3-ops.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: p3-ops-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  PYTHONDONTWRITEBYTECODE: "1"
+  PIP_DISABLE_PIP_VERSION_CHECK: "1"
+  AIRFLOW_VERSION: "2.10.5"
+  AIRFLOW_CONSTRAINTS: https://raw.githubusercontent.com/apache/airflow/constraints-2.10.5/constraints-3.11.txt
+
+jobs:
+  unit:
+    name: ruff and tests/ops (team requirements)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - name: Install the team's pinned requirements and the project
+        run: |
+          pip install -r requirements.txt
+          pip install -e .
+      - name: ruff
+        run: ruff check src/retail/ops tests/ops dags
+      - name: pytest
+        run: python -m pytest -q -p no:cacheprovider -rs tests/ops tests/common
+
+  airflow:
+    name: tests/ops and dry run with Airflow 2.10.5
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      AIRFLOW__CORE__LOAD_EXAMPLES: "False"
+    steps:
+      - name: Airflow home outside the checkout
+        run: echo "AIRFLOW_HOME=$RUNNER_TEMP/airflow_home" >> "$GITHUB_ENV"
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            .github/workflows/p3-ops.yml
+      - name: Install Airflow with its constraints, then the project
+        run: |
+          pip install "apache-airflow==${AIRFLOW_VERSION}" --constraint "${AIRFLOW_CONSTRAINTS}"
+          pip install "psycopg[binary]==3.2.3" "pytest==8.3.4"
+          pip install --no-deps -e .
+      - name: pytest (no test may be skipped)
+        run: |
+          python -m pytest -q -p no:cacheprovider -rs tests/ops | tee "$RUNNER_TEMP/pytest.txt"
+          if grep -Eq '[0-9]+ skipped' "$RUNNER_TEMP/pytest.txt"; then
+            echo "::error::tests were skipped although Airflow and bash are installed"
+            exit 1
+          fi
+      - name: Airflow dry run of both DAGs over the three batches
+        env:
+          AIRFLOW__CORE__DAGS_FOLDER: ${{ github.workspace }}/dags
+        run: |
+          airflow db migrate > /dev/null
+          for ds in dev standard; do
+            dag="retail_batch_pipeline_${ds}"
+            airflow dags backfill "$dag" -S dags/retail_batch_pipeline.py \
+              --start-date 2025-01-01T00:00:00+00:00 --end-date 2025-02-10T00:00:00+00:00 --dry-run \
+              | tee "$RUNNER_TEMP/${dag}.txt"
+            tasks=$(grep -Ec '^Task [a-z]+ located in DAG' "$RUNNER_TEMP/${dag}.txt" || true)
+            echo "$dag: $tasks tasks listed"
+            [[ $tasks == 12 ]] || { echo "::error::$dag listed $tasks tasks instead of 3 x 4"; exit 1; }
+          done
+
+  shell:
+    name: bash -n and shellcheck
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the scripts
+        run: |
+          command -v shellcheck > /dev/null || { sudo apt-get update -q && sudo apt-get install -y -q shellcheck; }
+          shellcheck --version
+          for script in scripts/backup_restore.sh scripts/test_interrupt_backfill.sh \
+                        scripts/test_rerun_batch2.sh cdc_lab/run_lab.sh; do
+            bash -n "$script"
+            shellcheck "$script"
+            if grep -q $'\r' "$script"; then
+              echo "::error file=$script::CRLF line endings"
+              exit 1
+            fi
+          done
+
+  integration:
+    name: scenarios on PostgreSQL 16.6 (${{ matrix.engine }} engine, stage double)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - engine: direct
+            datasets: dev standard
+          - engine: airflow
+            datasets: dev
+    env:
+      # Throwaway credentials of a container that lives only as long as this job.
+      PGHOST: 127.0.0.1
+      PGPORT: "5432"
+      PGUSER: retail_etl
+      PGPASSWORD: ci-only-etl
+      RETAIL_ETL_PASSWORD: ci-only-etl
+      RETAIL_RO_PASSWORD: ci-only-ro
+      API_PGUSER: retail_ro
+      API_PGPASSWORD: ci-only-ro
+      SUPERUSER_PASSWORD: ci-only-postgres
+      AIRFLOW__CORE__EXECUTOR: LocalExecutor
+      AIRFLOW__CORE__LOAD_EXAMPLES: "False"
+      AIRFLOW__CORE__DAGS_FOLDER: ${{ github.workspace }}/dags
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://retail_etl:ci-only-etl@127.0.0.1:5432/airflow
+      RETAIL_PROJECT_ROOT: ${{ github.workspace }}
+    steps:
+      - name: Data, evidence and Airflow home outside the checkout
+        run: |
+          {
+            echo "DATA_DIR=$RUNNER_TEMP/data"
+            echo "EVIDENCE=$RUNNER_TEMP/evidence"
+            echo "AIRFLOW_HOME=$RUNNER_TEMP/airflow_home"
+          } >> "$GITHUB_ENV"
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            .github/workflows/p3-ops.yml
+      - name: Install the project (direct engine)
+        if: matrix.engine == 'direct'
+        run: |
+          pip install -r requirements.txt
+          pip install -e .
+      - name: Install Airflow with its constraints, then the project (airflow engine)
+        if: matrix.engine == 'airflow'
+        run: |
+          pip install "apache-airflow[postgres]==${AIRFLOW_VERSION}" --constraint "${AIRFLOW_CONSTRAINTS}"
+          pip install "psycopg[binary]==3.2.3"
+          pip install --no-deps -e .
+      - name: PostgreSQL 16 client tools on PATH
+        run: |
+          if [[ ! -x /usr/lib/postgresql/16/bin/pg_dump ]]; then
+            sudo apt-get update -q
+            sudo apt-get install -y -q postgresql-client-16
+          fi
+          echo /usr/lib/postgresql/16/bin >> "$GITHUB_PATH"
+      - name: Start PostgreSQL 16.6 with the settings of docker-compose.yml
+        run: |
+          docker run -d --name retail-postgres -p 127.0.0.1:5432:5432 \
+            -e POSTGRES_PASSWORD="$SUPERUSER_PASSWORD" postgres:16.6 \
+            -c wal_level=logical -c max_replication_slots=10 -c max_wal_senders=10 -c timezone=UTC
+          for _ in $(seq 60); do
+            pg_isready -q -U postgres && break
+            sleep 1
+          done
+          pg_isready -U postgres
+          pg_dump --version
+      - name: Roles and databases as in docker/initdb/01_init.sh, schema from sql/00_common.sql
+        run: |
+          as_superuser() { PGPASSWORD="$SUPERUSER_PASSWORD" psql -X -q -v ON_ERROR_STOP=1 -U postgres "$@"; }
+          # REPLICATION is what the CDC lab needs on top of the roles of 01_init.sh.
+          as_superuser -d postgres <<SQL
+          CREATE ROLE retail_etl LOGIN PASSWORD '${RETAIL_ETL_PASSWORD}' CREATEDB REPLICATION;
+          CREATE ROLE retail_ro LOGIN PASSWORD '${RETAIL_RO_PASSWORD}';
+          SQL
+          for db in retail_dev retail_standard retail_fixture retail_lab airflow; do
+            as_superuser -d postgres -c "CREATE DATABASE $db OWNER retail_etl"
+          done
+          for db in retail_dev retail_standard; do
+            psql -X -q -v ON_ERROR_STOP=1 -d "$db" -f sql/00_common.sql
+            as_superuser -d "$db" <<SQL
+          GRANT CONNECT ON DATABASE $db TO retail_ro;
+          GRANT USAGE ON SCHEMA raw,stg,oltp,dwh,mart,ops TO retail_ro;
+          ALTER DEFAULT PRIVILEGES FOR ROLE retail_etl IN SCHEMA raw,stg,oltp,dwh,mart,ops GRANT SELECT ON TABLES TO retail_ro;
+          GRANT SELECT ON ALL TABLES IN SCHEMA raw,stg,oltp,dwh,mart,ops TO retail_ro;
+          SQL
+          done
+      - name: Views of retail.ops and tables of the stage double
+        run: |
+          for ds in dev standard; do
+            DATASET=$ds python -m retail.ops.views
+            DATASET=$ds python -m retail.ops.mock_stage init
+          done
+      - name: Synthetic data files and MANIFEST.json (the course data is never committed)
+        run: |
+          python - "$DATA_DIR" <<'PY'
+          import gzip
+          import hashlib
+          import json
+          import sys
+          from pathlib import Path
+
+          # Row counts of contract section 4. The stage double only checks the SHA-256 of the files.
+          COUNTS = {
+              "dev": {1: (1982, 1351, 172), 2: (2025, 1308, 226), 3: (1950, 1384, 202)},
+              "standard": {1: (199844, 133489, 16801), 2: (200131, 133202, 20111), 3: (200024, 133310, 19993)},
+          }
+          for dataset, batches in COUNTS.items():
+              root = Path(sys.argv[1]) / dataset
+              root.mkdir(parents=True, exist_ok=True)
+              manifest = {"sha256": {}, "stats": {"batches": {}}}
+              for batch, (pos, online, returns) in batches.items():
+                  manifest["stats"]["batches"][str(batch)] = {"pos": pos, "online": online, "returns": returns}
+                  for name in (f"pos_batch_{batch:02}.csv.gz", f"online_batch_{batch:02}.jsonl.gz",
+                               f"returns_batch_{batch:02}.csv.gz"):
+                      data = gzip.compress(f"synthetic {dataset} {name}\n".encode() * 200, mtime=0)
+                      (root / name).write_bytes(data)
+                      manifest["sha256"][name] = hashlib.sha256(data).hexdigest()
+              (root / "MANIFEST.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+              print(f"{root}: {len(manifest['sha256'])} files")
+          PY
+      - name: Airflow metadata database
+        if: matrix.engine == 'airflow'
+        run: |
+          airflow db migrate > /dev/null
+          airflow dags list | grep retail_batch_pipeline_
+      - name: Acceptance scenarios (interrupt, rerun, rca)
+        env:
+          ENGINE: ${{ matrix.engine }}
+          DATASETS: ${{ matrix.datasets }}
+        run: |
+          for ds in $DATASETS; do
+            export DATASET=$ds
+            bash scripts/test_interrupt_backfill.sh --engine "$ENGINE" --mock --step-timeout 900 \
+              --evidence "$EVIDENCE/backfill/$ENGINE-mock/$ds"
+            bash scripts/test_rerun_batch2.sh --engine "$ENGINE" --mock --step-timeout 900 \
+              --evidence "$EVIDENCE/rerun/$ENGINE-mock/$ds"
+            python -m retail.ops.acceptance rca --engine "$ENGINE" --mock --step-timeout 900 \
+              --evidence "$EVIDENCE/rca/$ENGINE-mock/$ds"
+            python -m retail.ops.report
+          done
+      - name: Backup/Restore drill of retail_dev
+        if: matrix.engine == 'direct'
+        run: DATASET=dev bash scripts/backup_restore.sh --mock --evidence "$EVIDENCE/backup/mock"
+      - name: CDC lab on retail_lab (acceptance test 7)
+        if: matrix.engine == 'direct'
+        run: bash cdc_lab/run_lab.sh "$EVIDENCE/cdc"
+      - name: Results
+        if: always()
+        run: |
+          shopt -s globstar nullglob
+          for file in "$EVIDENCE"/**/result.txt "$EVIDENCE"/**/summary.txt; do
+            printf '%-60s %s\n' "${file#"$EVIDENCE"/}" "$(head -n 1 "$file")"
+          done
+      - name: PostgreSQL log
+        if: failure()
+        run: docker logs retail-postgres 2>&1 | tail -n 200
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: p3-evidence-${{ matrix.engine }}
+          path: |
+            ${{ runner.temp }}/evidence
+            ${{ runner.temp }}/airflow_home/logs
+          if-no-files-found: ignore
+          retention-days: 14
