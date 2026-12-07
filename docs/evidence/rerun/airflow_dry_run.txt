@@ -1,0 +1,350 @@
+# Airflow 2.10.5 dry run of both DAGs over the three batches (captured 2026-12-07T14:09:31Z).
+# No task was executed: a dry run only renders the command of every task for every DagRun
+# between the two dates. Each DAG must list its four tasks three times, once per batch.
+
+$ airflow dags backfill retail_batch_pipeline_dev -S dags/retail_batch_pipeline.py --start-date 2025-01-01T00:00:00+00:00 --end-date 2025-02-10T00:00:00+00:00 --dry-run
+Dry run of DAG retail_batch_pipeline_dev on 2025-01-01 00:00:00+00:00
+Task ingest located in DAG retail_batch_pipeline_dev
+[2026-12-07T14:09:34.856+0000] {baseoperator.py:1558} INFO - Dry run
+[2026-12-07T14:09:34.857+0000] {baseoperator.py:1569} INFO - Rendering template for bash_command
+[2026-12-07T14:09:34.857+0000] {baseoperator.py:1570} INFO - set -euo pipefail
+if [[ -n "${RETAIL_PROJECT_ROOT:-}" ]]; then
+    cd -- "$RETAIL_PROJECT_ROOT"
+fi
+
+if [[ "$PRIOR_BATCH_SUCCEEDED" != True ]]; then
+    exec python -m retail.ops.run_stage --stage ingest --batch "$BATCH_ID" --blocked "the previous batch has no successful DagRun in Airflow"
+fi
+
+if [[ "${RETAIL_OPS_MOCK:-0}" == 1 ]]; then
+    echo "RETAIL_OPS_MOCK=1: running the stage double instead of the team command" >&2
+    exec python -m retail.ops.run_stage --stage ingest --batch "$BATCH_ID" --require-previous-batch -- python -m retail.ops.mock_stage ingest
+fi
+exec python -m retail.ops.run_stage --stage ingest --batch "$BATCH_ID" --require-previous-batch -- python -m retail.ingest load --batch "$BATCH_ID"
+Task validate located in DAG retail_batch_pipeline_dev
+[2026-12-07T14:09:34.861+0000] {baseoperator.py:1558} INFO - Dry run
+[2026-12-07T14:09:34.862+0000] {baseoperator.py:1569} INFO - Rendering template for bash_command
+[2026-12-07T14:09:34.862+0000] {baseoperator.py:1570} INFO - set -euo pipefail
+if [[ -n "${RETAIL_PROJECT_ROOT:-}" ]]; then
+    cd -- "$RETAIL_PROJECT_ROOT"
+fi
+
+if [[ "${RETAIL_OPS_MOCK:-0}" == 1 ]]; then
+    echo "RETAIL_OPS_MOCK=1: running the stage double instead of the team command" >&2
+    exec python -m retail.ops.run_stage --stage validate --batch "$BATCH_ID" -- python -m retail.ops.mock_stage validate
+fi
+exec python -m retail.ops.run_stage --stage validate --batch "$BATCH_ID" -- python -m retail.ingest validate --batch "$BATCH_ID"
+Task transform located in DAG retail_batch_pipeline_dev
+[2026-12-07T14:09:34.866+0000] {baseoperator.py:1558} INFO - Dry run
+[2026-12-07T14:09:34.866+0000] {baseoperator.py:1569} INFO - Rendering template for bash_command
+[2026-12-07T14:09:34.867+0000] {baseoperator.py:1570} INFO - set -euo pipefail
+if [[ -n "${RETAIL_PROJECT_ROOT:-}" ]]; then
+    cd -- "$RETAIL_PROJECT_ROOT"
+fi
+
+if [[ "${RETAIL_OPS_MOCK:-0}" == 1 ]]; then
+    echo "RETAIL_OPS_MOCK=1: running the stage double instead of the team command" >&2
+    exec python -m retail.ops.run_stage --stage transform --batch "$BATCH_ID" --then 'python -m retail.ops.mock_stage mart' -- python -m retail.ops.mock_stage transform
+fi
+exec python -m retail.ops.run_stage --stage transform --batch "$BATCH_ID" --then 'python -m retail.mart refresh' -- python -m retail.dwh load --batch "$BATCH_ID"
+Task reconcile located in DAG retail_batch_pipeline_dev
+[2026-12-07T14:09:34.870+0000] {baseoperator.py:1558} INFO - Dry run
+[2026-12-07T14:09:34.871+0000] {baseoperator.py:1569} INFO - Rendering template for bash_command
+[2026-12-07T14:09:34.871+0000] {baseoperator.py:1570} INFO - set -euo pipefail
+if [[ -n "${RETAIL_PROJECT_ROOT:-}" ]]; then
+    cd -- "$RETAIL_PROJECT_ROOT"
+fi
+
+if [[ "${RETAIL_OPS_MOCK:-0}" == 1 ]]; then
+    echo "RETAIL_OPS_MOCK=1: running the stage double instead of the team command" >&2
+    exec python -m retail.ops.run_stage --stage reconcile --batch "$BATCH_ID" -- python -m retail.ops.mock_stage reconcile
+fi
+exec python -m retail.ops.run_stage --stage reconcile --batch "$BATCH_ID" -- python -m retail.recon run --batch "$BATCH_ID"
+Task ingest located in DAG retail_batch_pipeline_dev
+[2026-12-07T14:09:34.875+0000] {baseoperator.py:1558} INFO - Dry run
+[2026-12-07T14:09:34.875+0000] {baseoperator.py:1569} INFO - Rendering template for bash_command
+[2026-12-07T14:09:34.875+0000] {baseoperator.py:1570} INFO - set -euo pipefail
+if [[ -n "${RETAIL_PROJECT_ROOT:-}" ]]; then
+    cd -- "$RETAIL_PROJECT_ROOT"
+fi
+
+if [[ "$PRIOR_BATCH_SUCCEEDED" != True ]]; then
+    exec python -m retail.ops.run_stage --stage ingest --batch "$BATCH_ID" --blocked "the previous batch has no successful DagRun in Airflow"
+fi
+
+if [[ "${RETAIL_OPS_MOCK:-0}" == 1 ]]; then
+    echo "RETAIL_OPS_MOCK=1: running the stage double instead of the team command" >&2
+    exec python -m retail.ops.run_stage --stage ingest --batch "$BATCH_ID" --require-previous-batch -- python -m retail.ops.mock_stage ingest
+fi
+exec python -m retail.ops.run_stage --stage ingest --batch "$BATCH_ID" --require-previous-batch -- python -m retail.ingest load --batch "$BATCH_ID"
+Task validate located in DAG retail_batch_pipeline_dev
+[2026-12-07T14:09:34.879+0000] {baseoperator.py:1558} INFO - Dry run
+[2026-12-07T14:09:34.879+0000] {baseoperator.py:1569} INFO - Rendering template for bash_command
+[2026-12-07T14:09:34.879+0000] {baseoperator.py:1570} INFO - set -euo pipefail
+if [[ -n "${RETAIL_PROJECT_ROOT:-}" ]]; then
+    cd -- "$RETAIL_PROJECT_ROOT"
+fi
+
+if [[ "${RETAIL_OPS_MOCK:-0}" == 1 ]]; then
+    echo "RETAIL_OPS_MOCK=1: running the stage double instead of the team command" >&2
+    exec python -m retail.ops.run_stage --stage validate --batch "$BATCH_ID" -- python -m retail.ops.mock_stage validate
+fi
+exec python -m retail.ops.run_stage --stage validate --batch "$BATCH_ID" -- python -m retail.ingest validate --batch "$BATCH_ID"
+Task transform located in DAG retail_batch_pipeline_dev
+[2026-12-07T14:09:34.883+0000] {baseoperator.py:1558} INFO - Dry run
+[2026-12-07T14:09:34.883+0000] {baseoperator.py:1569} INFO - Rendering template for bash_command
+[2026-12-07T14:09:34.883+0000] {baseoperator.py:1570} INFO - set -euo pipefail
+if [[ -n "${RETAIL_PROJECT_ROOT:-}" ]]; then
+    cd -- "$RETAIL_PROJECT_ROOT"
+fi
+
+if [[ "${RETAIL_OPS_MOCK:-0}" == 1 ]]; then
+    echo "RETAIL_OPS_MOCK=1: running the stage double instead of the team command" >&2
+    exec python -m retail.ops.run_stage --stage transform --batch "$BATCH_ID" --then 'python -m retail.ops.mock_stage mart' -- python -m retail.ops.mock_stage transform
+fi
+exec python -m retail.ops.run_stage --stage transform --batch "$BATCH_ID" --then 'python -m retail.mart refresh' -- python -m retail.dwh load --batch "$BATCH_ID"
+Task reconcile located in DAG retail_batch_pipeline_dev
+[2026-12-07T14:09:34.887+0000] {baseoperator.py:1558} INFO - Dry run
+[2026-12-07T14:09:34.887+0000] {baseoperator.py:1569} INFO - Rendering template for bash_command
+[2026-12-07T14:09:34.887+0000] {baseoperator.py:1570} INFO - set -euo pipefail
+if [[ -n "${RETAIL_PROJECT_ROOT:-}" ]]; then
+    cd -- "$RETAIL_PROJECT_ROOT"
+fi
+
+if [[ "${RETAIL_OPS_MOCK:-0}" == 1 ]]; then
+    echo "RETAIL_OPS_MOCK=1: running the stage double instead of the team command" >&2
+    exec python -m retail.ops.run_stage --stage reconcile --batch "$BATCH_ID" -- python -m retail.ops.mock_stage reconcile
+fi
+exec python -m retail.ops.run_stage --stage reconcile --batch "$BATCH_ID" -- python -m retail.recon run --batch "$BATCH_ID"
+Task ingest located in DAG retail_batch_pipeline_dev
+[2026-12-07T14:09:34.891+0000] {baseoperator.py:1558} INFO - Dry run
+[2026-12-07T14:09:34.891+0000] {baseoperator.py:1569} INFO - Rendering template for bash_command
+[2026-12-07T14:09:34.892+0000] {baseoperator.py:1570} INFO - set -euo pipefail
+if [[ -n "${RETAIL_PROJECT_ROOT:-}" ]]; then
+    cd -- "$RETAIL_PROJECT_ROOT"
+fi
+
+if [[ "$PRIOR_BATCH_SUCCEEDED" != True ]]; then
+    exec python -m retail.ops.run_stage --stage ingest --batch "$BATCH_ID" --blocked "the previous batch has no successful DagRun in Airflow"
+fi
+
+if [[ "${RETAIL_OPS_MOCK:-0}" == 1 ]]; then
+    echo "RETAIL_OPS_MOCK=1: running the stage double instead of the team command" >&2
+    exec python -m retail.ops.run_stage --stage ingest --batch "$BATCH_ID" --require-previous-batch -- python -m retail.ops.mock_stage ingest
+fi
+exec python -m retail.ops.run_stage --stage ingest --batch "$BATCH_ID" --require-previous-batch -- python -m retail.ingest load --batch "$BATCH_ID"
+Task validate located in DAG retail_batch_pipeline_dev
+[2026-12-07T14:09:34.895+0000] {baseoperator.py:1558} INFO - Dry run
+[2026-12-07T14:09:34.895+0000] {baseoperator.py:1569} INFO - Rendering template for bash_command
+[2026-12-07T14:09:34.896+0000] {baseoperator.py:1570} INFO - set -euo pipefail
+if [[ -n "${RETAIL_PROJECT_ROOT:-}" ]]; then
+    cd -- "$RETAIL_PROJECT_ROOT"
+fi
+
+if [[ "${RETAIL_OPS_MOCK:-0}" == 1 ]]; then
+    echo "RETAIL_OPS_MOCK=1: running the stage double instead of the team command" >&2
+    exec python -m retail.ops.run_stage --stage validate --batch "$BATCH_ID" -- python -m retail.ops.mock_stage validate
+fi
+exec python -m retail.ops.run_stage --stage validate --batch "$BATCH_ID" -- python -m retail.ingest validate --batch "$BATCH_ID"
+Task transform located in DAG retail_batch_pipeline_dev
+[2026-12-07T14:09:34.899+0000] {baseoperator.py:1558} INFO - Dry run
+[2026-12-07T14:09:34.899+0000] {baseoperator.py:1569} INFO - Rendering template for bash_command
+[2026-12-07T14:09:34.900+0000] {baseoperator.py:1570} INFO - set -euo pipefail
+if [[ -n "${RETAIL_PROJECT_ROOT:-}" ]]; then
+    cd -- "$RETAIL_PROJECT_ROOT"
+fi
+
+if [[ "${RETAIL_OPS_MOCK:-0}" == 1 ]]; then
+    echo "RETAIL_OPS_MOCK=1: running the stage double instead of the team command" >&2
+    exec python -m retail.ops.run_stage --stage transform --batch "$BATCH_ID" --then 'python -m retail.ops.mock_stage mart' -- python -m retail.ops.mock_stage transform
+fi
+exec python -m retail.ops.run_stage --stage transform --batch "$BATCH_ID" --then 'python -m retail.mart refresh' -- python -m retail.dwh load --batch "$BATCH_ID"
+Task reconcile located in DAG retail_batch_pipeline_dev
+[2026-12-07T14:09:34.903+0000] {baseoperator.py:1558} INFO - Dry run
+[2026-12-07T14:09:34.903+0000] {baseoperator.py:1569} INFO - Rendering template for bash_command
+[2026-12-07T14:09:34.904+0000] {baseoperator.py:1570} INFO - set -euo pipefail
+if [[ -n "${RETAIL_PROJECT_ROOT:-}" ]]; then
+    cd -- "$RETAIL_PROJECT_ROOT"
+fi
+
+if [[ "${RETAIL_OPS_MOCK:-0}" == 1 ]]; then
+    echo "RETAIL_OPS_MOCK=1: running the stage double instead of the team command" >&2
+    exec python -m retail.ops.run_stage --stage reconcile --batch "$BATCH_ID" -- python -m retail.ops.mock_stage reconcile
+fi
+exec python -m retail.ops.run_stage --stage reconcile --batch "$BATCH_ID" -- python -m retail.recon run --batch "$BATCH_ID"
+exit_code=0
+
+$ airflow dags backfill retail_batch_pipeline_standard -S dags/retail_batch_pipeline.py --start-date 2025-01-01T00:00:00+00:00 --end-date 2025-02-10T00:00:00+00:00 --dry-run
+Dry run of DAG retail_batch_pipeline_standard on 2025-01-01 00:00:00+00:00
+Task ingest located in DAG retail_batch_pipeline_standard
+[2026-12-07T14:09:38.258+0000] {baseoperator.py:1558} INFO - Dry run
+[2026-12-07T14:09:38.258+0000] {baseoperator.py:1569} INFO - Rendering template for bash_command
+[2026-12-07T14:09:38.258+0000] {baseoperator.py:1570} INFO - set -euo pipefail
+if [[ -n "${RETAIL_PROJECT_ROOT:-}" ]]; then
+    cd -- "$RETAIL_PROJECT_ROOT"
+fi
+
+if [[ "$PRIOR_BATCH_SUCCEEDED" != True ]]; then
+    exec python -m retail.ops.run_stage --stage ingest --batch "$BATCH_ID" --blocked "the previous batch has no successful DagRun in Airflow"
+fi
+
+if [[ "${RETAIL_OPS_MOCK:-0}" == 1 ]]; then
+    echo "RETAIL_OPS_MOCK=1: running the stage double instead of the team command" >&2
+    exec python -m retail.ops.run_stage --stage ingest --batch "$BATCH_ID" --require-previous-batch -- python -m retail.ops.mock_stage ingest
+fi
+exec python -m retail.ops.run_stage --stage ingest --batch "$BATCH_ID" --require-previous-batch -- python -m retail.ingest load --batch "$BATCH_ID"
+Task validate located in DAG retail_batch_pipeline_standard
+[2026-12-07T14:09:38.263+0000] {baseoperator.py:1558} INFO - Dry run
+[2026-12-07T14:09:38.263+0000] {baseoperator.py:1569} INFO - Rendering template for bash_command
+[2026-12-07T14:09:38.264+0000] {baseoperator.py:1570} INFO - set -euo pipefail
+if [[ -n "${RETAIL_PROJECT_ROOT:-}" ]]; then
+    cd -- "$RETAIL_PROJECT_ROOT"
+fi
+
+if [[ "${RETAIL_OPS_MOCK:-0}" == 1 ]]; then
+    echo "RETAIL_OPS_MOCK=1: running the stage double instead of the team command" >&2
+    exec python -m retail.ops.run_stage --stage validate --batch "$BATCH_ID" -- python -m retail.ops.mock_stage validate
+fi
+exec python -m retail.ops.run_stage --stage validate --batch "$BATCH_ID" -- python -m retail.ingest validate --batch "$BATCH_ID"
+Task transform located in DAG retail_batch_pipeline_standard
+[2026-12-07T14:09:38.267+0000] {baseoperator.py:1558} INFO - Dry run
+[2026-12-07T14:09:38.268+0000] {baseoperator.py:1569} INFO - Rendering template for bash_command
+[2026-12-07T14:09:38.268+0000] {baseoperator.py:1570} INFO - set -euo pipefail
+if [[ -n "${RETAIL_PROJECT_ROOT:-}" ]]; then
+    cd -- "$RETAIL_PROJECT_ROOT"
+fi
+
+if [[ "${RETAIL_OPS_MOCK:-0}" == 1 ]]; then
+    echo "RETAIL_OPS_MOCK=1: running the stage double instead of the team command" >&2
+    exec python -m retail.ops.run_stage --stage transform --batch "$BATCH_ID" --then 'python -m retail.ops.mock_stage mart' -- python -m retail.ops.mock_stage transform
+fi
+exec python -m retail.ops.run_stage --stage transform --batch "$BATCH_ID" --then 'python -m retail.mart refresh' -- python -m retail.dwh load --batch "$BATCH_ID"
+Task reconcile located in DAG retail_batch_pipeline_standard
+[2026-12-07T14:09:38.271+0000] {baseoperator.py:1558} INFO - Dry run
+[2026-12-07T14:09:38.272+0000] {baseoperator.py:1569} INFO - Rendering template for bash_command
+[2026-12-07T14:09:38.272+0000] {baseoperator.py:1570} INFO - set -euo pipefail
+if [[ -n "${RETAIL_PROJECT_ROOT:-}" ]]; then
+    cd -- "$RETAIL_PROJECT_ROOT"
+fi
+
+if [[ "${RETAIL_OPS_MOCK:-0}" == 1 ]]; then
+    echo "RETAIL_OPS_MOCK=1: running the stage double instead of the team command" >&2
+    exec python -m retail.ops.run_stage --stage reconcile --batch "$BATCH_ID" -- python -m retail.ops.mock_stage reconcile
+fi
+exec python -m retail.ops.run_stage --stage reconcile --batch "$BATCH_ID" -- python -m retail.recon run --batch "$BATCH_ID"
+Task ingest located in DAG retail_batch_pipeline_standard
+[2026-12-07T14:09:38.276+0000] {baseoperator.py:1558} INFO - Dry run
+[2026-12-07T14:09:38.276+0000] {baseoperator.py:1569} INFO - Rendering template for bash_command
+[2026-12-07T14:09:38.276+0000] {baseoperator.py:1570} INFO - set -euo pipefail
+if [[ -n "${RETAIL_PROJECT_ROOT:-}" ]]; then
+    cd -- "$RETAIL_PROJECT_ROOT"
+fi
+
+if [[ "$PRIOR_BATCH_SUCCEEDED" != True ]]; then
+    exec python -m retail.ops.run_stage --stage ingest --batch "$BATCH_ID" --blocked "the previous batch has no successful DagRun in Airflow"
+fi
+
+if [[ "${RETAIL_OPS_MOCK:-0}" == 1 ]]; then
+    echo "RETAIL_OPS_MOCK=1: running the stage double instead of the team command" >&2
+    exec python -m retail.ops.run_stage --stage ingest --batch "$BATCH_ID" --require-previous-batch -- python -m retail.ops.mock_stage ingest
+fi
+exec python -m retail.ops.run_stage --stage ingest --batch "$BATCH_ID" --require-previous-batch -- python -m retail.ingest load --batch "$BATCH_ID"
+Task validate located in DAG retail_batch_pipeline_standard
+[2026-12-07T14:09:38.281+0000] {baseoperator.py:1558} INFO - Dry run
+[2026-12-07T14:09:38.281+0000] {baseoperator.py:1569} INFO - Rendering template for bash_command
+[2026-12-07T14:09:38.282+0000] {baseoperator.py:1570} INFO - set -euo pipefail
+if [[ -n "${RETAIL_PROJECT_ROOT:-}" ]]; then
+    cd -- "$RETAIL_PROJECT_ROOT"
+fi
+
+if [[ "${RETAIL_OPS_MOCK:-0}" == 1 ]]; then
+    echo "RETAIL_OPS_MOCK=1: running the stage double instead of the team command" >&2
+    exec python -m retail.ops.run_stage --stage validate --batch "$BATCH_ID" -- python -m retail.ops.mock_stage validate
+fi
+exec python -m retail.ops.run_stage --stage validate --batch "$BATCH_ID" -- python -m retail.ingest validate --batch "$BATCH_ID"
+Task transform located in DAG retail_batch_pipeline_standard
+[2026-12-07T14:09:38.285+0000] {baseoperator.py:1558} INFO - Dry run
+[2026-12-07T14:09:38.285+0000] {baseoperator.py:1569} INFO - Rendering template for bash_command
+[2026-12-07T14:09:38.286+0000] {baseoperator.py:1570} INFO - set -euo pipefail
+if [[ -n "${RETAIL_PROJECT_ROOT:-}" ]]; then
+    cd -- "$RETAIL_PROJECT_ROOT"
+fi
+
+if [[ "${RETAIL_OPS_MOCK:-0}" == 1 ]]; then
+    echo "RETAIL_OPS_MOCK=1: running the stage double instead of the team command" >&2
+    exec python -m retail.ops.run_stage --stage transform --batch "$BATCH_ID" --then 'python -m retail.ops.mock_stage mart' -- python -m retail.ops.mock_stage transform
+fi
+exec python -m retail.ops.run_stage --stage transform --batch "$BATCH_ID" --then 'python -m retail.mart refresh' -- python -m retail.dwh load --batch "$BATCH_ID"
+Task reconcile located in DAG retail_batch_pipeline_standard
+[2026-12-07T14:09:38.289+0000] {baseoperator.py:1558} INFO - Dry run
+[2026-12-07T14:09:38.290+0000] {baseoperator.py:1569} INFO - Rendering template for bash_command
+[2026-12-07T14:09:38.290+0000] {baseoperator.py:1570} INFO - set -euo pipefail
+if [[ -n "${RETAIL_PROJECT_ROOT:-}" ]]; then
+    cd -- "$RETAIL_PROJECT_ROOT"
+fi
+
+if [[ "${RETAIL_OPS_MOCK:-0}" == 1 ]]; then
+    echo "RETAIL_OPS_MOCK=1: running the stage double instead of the team command" >&2
+    exec python -m retail.ops.run_stage --stage reconcile --batch "$BATCH_ID" -- python -m retail.ops.mock_stage reconcile
+fi
+exec python -m retail.ops.run_stage --stage reconcile --batch "$BATCH_ID" -- python -m retail.recon run --batch "$BATCH_ID"
+Task ingest located in DAG retail_batch_pipeline_standard
+[2026-12-07T14:09:38.294+0000] {baseoperator.py:1558} INFO - Dry run
+[2026-12-07T14:09:38.294+0000] {baseoperator.py:1569} INFO - Rendering template for bash_command
+[2026-12-07T14:09:38.294+0000] {baseoperator.py:1570} INFO - set -euo pipefail
+if [[ -n "${RETAIL_PROJECT_ROOT:-}" ]]; then
+    cd -- "$RETAIL_PROJECT_ROOT"
+fi
+
+if [[ "$PRIOR_BATCH_SUCCEEDED" != True ]]; then
+    exec python -m retail.ops.run_stage --stage ingest --batch "$BATCH_ID" --blocked "the previous batch has no successful DagRun in Airflow"
+fi
+
+if [[ "${RETAIL_OPS_MOCK:-0}" == 1 ]]; then
+    echo "RETAIL_OPS_MOCK=1: running the stage double instead of the team command" >&2
+    exec python -m retail.ops.run_stage --stage ingest --batch "$BATCH_ID" --require-previous-batch -- python -m retail.ops.mock_stage ingest
+fi
+exec python -m retail.ops.run_stage --stage ingest --batch "$BATCH_ID" --require-previous-batch -- python -m retail.ingest load --batch "$BATCH_ID"
+Task validate located in DAG retail_batch_pipeline_standard
+[2026-12-07T14:09:38.298+0000] {baseoperator.py:1558} INFO - Dry run
+[2026-12-07T14:09:38.298+0000] {baseoperator.py:1569} INFO - Rendering template for bash_command
+[2026-12-07T14:09:38.298+0000] {baseoperator.py:1570} INFO - set -euo pipefail
+if [[ -n "${RETAIL_PROJECT_ROOT:-}" ]]; then
+    cd -- "$RETAIL_PROJECT_ROOT"
+fi
+
+if [[ "${RETAIL_OPS_MOCK:-0}" == 1 ]]; then
+    echo "RETAIL_OPS_MOCK=1: running the stage double instead of the team command" >&2
+    exec python -m retail.ops.run_stage --stage validate --batch "$BATCH_ID" -- python -m retail.ops.mock_stage validate
+fi
+exec python -m retail.ops.run_stage --stage validate --batch "$BATCH_ID" -- python -m retail.ingest validate --batch "$BATCH_ID"
+Task transform located in DAG retail_batch_pipeline_standard
+[2026-12-07T14:09:38.302+0000] {baseoperator.py:1558} INFO - Dry run
+[2026-12-07T14:09:38.302+0000] {baseoperator.py:1569} INFO - Rendering template for bash_command
+[2026-12-07T14:09:38.302+0000] {baseoperator.py:1570} INFO - set -euo pipefail
+if [[ -n "${RETAIL_PROJECT_ROOT:-}" ]]; then
+    cd -- "$RETAIL_PROJECT_ROOT"
+fi
+
+if [[ "${RETAIL_OPS_MOCK:-0}" == 1 ]]; then
+    echo "RETAIL_OPS_MOCK=1: running the stage double instead of the team command" >&2
+    exec python -m retail.ops.run_stage --stage transform --batch "$BATCH_ID" --then 'python -m retail.ops.mock_stage mart' -- python -m retail.ops.mock_stage transform
+fi
+exec python -m retail.ops.run_stage --stage transform --batch "$BATCH_ID" --then 'python -m retail.mart refresh' -- python -m retail.dwh load --batch "$BATCH_ID"
+Task reconcile located in DAG retail_batch_pipeline_standard
+[2026-12-07T14:09:38.306+0000] {baseoperator.py:1558} INFO - Dry run
+[2026-12-07T14:09:38.306+0000] {baseoperator.py:1569} INFO - Rendering template for bash_command
+[2026-12-07T14:09:38.306+0000] {baseoperator.py:1570} INFO - set -euo pipefail
+if [[ -n "${RETAIL_PROJECT_ROOT:-}" ]]; then
+    cd -- "$RETAIL_PROJECT_ROOT"
+fi
+
+if [[ "${RETAIL_OPS_MOCK:-0}" == 1 ]]; then
+    echo "RETAIL_OPS_MOCK=1: running the stage double instead of the team command" >&2
+    exec python -m retail.ops.run_stage --stage reconcile --batch "$BATCH_ID" -- python -m retail.ops.mock_stage reconcile
+fi
+exec python -m retail.ops.run_stage --stage reconcile --batch "$BATCH_ID" -- python -m retail.recon run --batch "$BATCH_ID"
+exit_code=0
+
+retail_batch_pipeline_dev tasks_listed=12 exit_code=0
+retail_batch_pipeline_standard tasks_listed=12 exit_code=0

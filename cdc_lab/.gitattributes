@@ -1,0 +1,2 @@
+# The lab script runs with bash on Linux; a CRLF checkout on Windows would break it.
+*.sh text eol=lf

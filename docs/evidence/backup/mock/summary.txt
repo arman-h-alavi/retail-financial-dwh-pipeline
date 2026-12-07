@@ -1,0 +1,16 @@
+result=PASSED
+mode=mock
+source=retail_dev
+restored=retail_restore
+captured_at_utc=2026-12-07T14:09:27Z
+server_version=16.11
+pg_dump_version=pg_dump (PostgreSQL) 16.11
+pg_restore_version=pg_restore (PostgreSQL) 16.11
+backup_seconds=0.250
+dump_bytes=13900
+tables_compared=6
+rows_compared=51
+restore_seconds=0.157
+table_counts=IDENTICAL: source_counts.txt and restored_counts.txt (6 lines, sha256 1daa520c0a58efb967411190594438f417244fc628659bf29a19a67578432ed1)
+kpis=IDENTICAL: source_kpis.txt and restored_kpis.txt (9 lines, sha256 875f45a9019a9dc15107b23bb6e01eb1ea53f2273094664d9b63c2c727abf746)
+temporary_database_dropped=yes

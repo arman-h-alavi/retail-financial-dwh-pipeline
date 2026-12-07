@@ -1,0 +1,64 @@
+-- A commit must be flushed to the WAL before the slot is read, whatever the server default is.
+SET synchronous_commit = on;
+SET
+SET statement_timeout = :'timeout';
+SET
+SHOW server_version;
+ server_version 
+----------------
+ 16.11
+(1 row)
+
+SHOW wal_level;
+ wal_level 
+-----------
+ logical
+(1 row)
+
+-- A temporary slot disappears with this session, also when a statement below fails.
+SELECT slot_name, lsn FROM pg_create_logical_replication_slot(:'slot', 'test_decoding', true);
+      slot_name       |    lsn     
+----------------------+------------
+ retail_cdc_1513_4173 | 0/AEE303A8
+(1 row)
+
+SELECT slot_name, plugin, slot_type, temporary, active FROM pg_replication_slots WHERE slot_name = :'slot';
+      slot_name       |    plugin     | slot_type | temporary | active 
+----------------------+---------------+-----------+-----------+--------
+ retail_cdc_1513_4173 | test_decoding | logical   | t         | t
+(1 row)
+
+INSERT INTO cdc_lab.customer_contact (customer_id, email)
+VALUES (:'slot', 'old@example.invalid') RETURNING id \gset
+INSERT 0 1
+UPDATE cdc_lab.customer_contact SET email = 'new@example.invalid', updated_at = clock_timestamp()
+WHERE id = :id;
+UPDATE 1
+DELETE FROM cdc_lab.customer_contact WHERE id = :id;
+DELETE 1
+SELECT lsn, xid, data FROM pg_logical_slot_get_changes(:'slot', NULL, NULL)
+WHERE data LIKE 'table cdc_lab.customer_contact:%' AND strpos(data, :'slot') > 0;
+    lsn     | xid  |                                                                                                                                                                                         data                                                                                                                                                                                          
+------------+------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ 0/AEE30450 | 6067 | table cdc_lab.customer_contact: INSERT: id[bigint]:1 customer_id[text]:'retail_cdc_1513_4173' email[text]:'old@example.invalid' updated_at[timestamp with time zone]:'2026-12-07 14:09:29.843338+00'
+ 0/AEE30598 | 6068 | table cdc_lab.customer_contact: UPDATE: old-key: id[bigint]:1 customer_id[text]:'retail_cdc_1513_4173' email[text]:'old@example.invalid' updated_at[timestamp with time zone]:'2026-12-07 14:09:29.843338+00' new-tuple: id[bigint]:1 customer_id[text]:'retail_cdc_1513_4173' email[text]:'new@example.invalid' updated_at[timestamp with time zone]:'2026-12-07 14:09:29.844948+00'
+ 0/AEE30690 | 6069 | table cdc_lab.customer_contact: DELETE: id[bigint]:1 customer_id[text]:'retail_cdc_1513_4173' email[text]:'new@example.invalid' updated_at[timestamp with time zone]:'2026-12-07 14:09:29.844948+00'
+(3 rows)
+
+SELECT pg_drop_replication_slot(:'slot');
+ pg_drop_replication_slot 
+--------------------------
+ 
+(1 row)
+
+SELECT count(*) AS remaining_lab_slots FROM pg_replication_slots WHERE slot_name = :'slot';
+ remaining_lab_slots 
+---------------------
+                   0
+(1 row)
+
+SELECT NOT EXISTS (SELECT 1 FROM pg_replication_slots WHERE slot_name = :'slot') AS slot_removed \gset
+\if :slot_removed
+  \echo CDC_SLOT_REMOVED
+CDC_SLOT_REMOVED
+\endif

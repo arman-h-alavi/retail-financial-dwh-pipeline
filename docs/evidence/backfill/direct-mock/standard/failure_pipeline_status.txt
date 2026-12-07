@@ -1,0 +1,15 @@
+database=retail_standard  generated_at_utc=2026-12-07 14:08:58
+Batch  Stage      Status   Seconds  In      Valid   Rejected  Duplicate  Started (UTC)        Last success (UTC)   Triggered by                       Message
+1      ingest     SUCCESS  0.719    350134  350134  0         0          2026-12-07 14:08:48  2026-12-07 14:08:49  direct__2025-01-01T00:00:00+00:00  MOCK stage double: no team code ran
+1      validate   SUCCESS  0.641    350134  350134  0         0          2026-12-07 14:08:49  2026-12-07 14:08:50  direct__2025-01-01T00:00:00+00:00  MOCK stage double: no team code ran
+1      transform  SUCCESS  1.344    350134  350134  0         0          2026-12-07 14:08:50  2026-12-07 14:08:52  direct__2025-01-01T00:00:00+00:00  MOCK stage double: no team code ran | Follow-up: MOCK stage double:...
+1      reconcile  SUCCESS  0.64     350134  350134  0         0          2026-12-07 14:08:52  2026-12-07 14:08:53  direct__2025-01-01T00:00:00+00:00  MOCK stage double: no team code ran
+2      ingest     SUCCESS  0.688    353444  353444  0         0          2026-12-07 14:08:53  2026-12-07 14:08:54  direct__2025-01-21T00:00:00+00:00  MOCK stage double: no team code ran
+2      validate   SUCCESS  0.625    353444  353444  0         0          2026-12-07 14:08:54  2026-12-07 14:08:55  direct__2025-01-21T00:00:00+00:00  MOCK stage double: no team code ran
+2      transform  FAILED   0.625    353444  -       -         -          2026-12-07 14:08:57  -                    direct__2025-01-21T00:00:00+00:00  MOCK stage double: Controlled failure inside the transform transact...
+2      reconcile  PENDING  -        -       -       -         -          -                    -                    -                                  -
+3      ingest     PENDING  -        -       -       -         -          -                    -                    -                                  -
+3      validate   PENDING  -        -       -       -         -          -                    -                    -                                  -
+3      transform  PENDING  -        -       -       -         -          -                    -                    -                                  -
+3      reconcile  PENDING  -        -       -       -         -          -                    -                    -                                  -
+WARNING: 7 of these attempts ran the stage double (RETAIL_OPS_MOCK=1). No team code ran and no data was loaded.

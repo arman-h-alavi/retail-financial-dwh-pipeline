@@ -1,0 +1,15 @@
+database=retail_dev  generated_at_utc=2026-12-07 14:08:25
+Batch  Stage      Status   Seconds  In    Valid  Rejected  Duplicate  Started (UTC)        Last success (UTC)   Triggered by                       Message
+1      ingest     SUCCESS  0.687    3505  3505   0         0          2026-12-07 14:07:51  2026-12-07 14:07:52  direct__2025-01-01T00:00:00+00:00  MOCK stage double: no team code ran
+1      validate   SUCCESS  0.625    3505  3505   0         0          2026-12-07 14:07:53  2026-12-07 14:07:53  direct__2025-01-01T00:00:00+00:00  MOCK stage double: no team code ran
+1      transform  SUCCESS  1.25     3505  3505   0         0          2026-12-07 14:07:54  2026-12-07 14:07:55  direct__2025-01-01T00:00:00+00:00  MOCK stage double: no team code ran | Follow-up: MOCK stage double:...
+1      reconcile  SUCCESS  0.641    3505  3505   0         0          2026-12-07 14:07:55  2026-12-07 14:07:56  direct__2025-01-01T00:00:00+00:00  MOCK stage double: no team code ran
+2      ingest     FAILED   0.641    -     -      -         -          2026-12-07 14:08:24  2026-12-07 14:08:15  direct__2025-01-21T00:00:00+00:00  MOCK stage double: SHA-256 mismatch for pos_batch_02.csv.gz: expect...
+2      validate   SUCCESS  0.641    3559  3559   0         0          2026-12-07 14:08:16  2026-12-07 14:08:16  direct__2025-01-21T00:00:00+00:00  MOCK stage double: no team code ran
+2      transform  SUCCESS  1.297    3559  3559   0         0          2026-12-07 14:08:18  2026-12-07 14:08:19  direct__2025-01-21T00:00:00+00:00  MOCK stage double: no team code ran | Follow-up: MOCK stage double:...
+2      reconcile  SUCCESS  0.64     3559  3559   0         0          2026-12-07 14:08:19  2026-12-07 14:08:20  direct__2025-01-21T00:00:00+00:00  MOCK stage double: no team code ran
+3      ingest     SUCCESS  0.672    3536  3536   0         0          2026-12-07 14:08:09  2026-12-07 14:08:09  direct__2025-02-10T00:00:00+00:00  MOCK stage double: no team code ran
+3      validate   SUCCESS  0.625    3536  3536   0         0          2026-12-07 14:08:10  2026-12-07 14:08:10  direct__2025-02-10T00:00:00+00:00  MOCK stage double: no team code ran
+3      transform  SUCCESS  1.25     3536  3536   0         0          2026-12-07 14:08:11  2026-12-07 14:08:12  direct__2025-02-10T00:00:00+00:00  MOCK stage double: no team code ran | Follow-up: MOCK stage double:...
+3      reconcile  SUCCESS  0.641    3536  3536   0         0          2026-12-07 14:08:12  2026-12-07 14:08:13  direct__2025-02-10T00:00:00+00:00  MOCK stage double: no team code ran
+WARNING: 12 of these attempts ran the stage double (RETAIL_OPS_MOCK=1). No team code ran and no data was loaded.

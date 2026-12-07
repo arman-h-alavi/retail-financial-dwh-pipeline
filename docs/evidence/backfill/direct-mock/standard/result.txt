@@ -1,0 +1,17 @@
+result=PASSED
+scenario=interrupt
+engine=direct
+mode=mock
+dataset=standard
+database=retail_standard
+started_at_utc=2026-12-07T14:08:31Z
+platform=Windows
+python=3.11.9
+psql=psql (PostgreSQL) 16.11
+server_version=16.11
+engine_note=wrapper commands in DAG order without Airflow; the retry delay is not simulated
+pg_dump=pg_dump (PostgreSQL) 16.11
+pg_restore=pg_restore (PostgreSQL) 16.11
+rollback.diff=IDENTICAL: before_failure.txt and after_failure.txt (3 lines, sha256 87c7485d12860cdecfbed0f12a57043df50a8b13ee88e2e404f0ead7ceee2c12)
+recovery.diff=IDENTICAL: healthy_kpis.txt and recovered_kpis.txt (9 lines, sha256 3ef5580914f5cb7312f42a84015c948c50c1459ba2e4a1c8b11fa4710eb0c49d)
+finished_at_utc=2026-12-07T14:09:10Z

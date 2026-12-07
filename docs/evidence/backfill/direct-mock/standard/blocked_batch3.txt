@@ -1,0 +1,15 @@
+[batch 3 ingest attempt 1]
+$ python -m retail.ops.run_stage --stage ingest --batch 3 --require-previous-batch -- python -m retail.ops.mock_stage ingest
+ingest batch 3: Blocked: batch 2 is not complete (ingest=SUCCESS, validate=SUCCESS, transform=FAILED, reconcile=PENDING)
+exit_code=3
+
+[batch 3 ingest attempt 2]
+$ python -m retail.ops.run_stage --stage ingest --batch 3 --require-previous-batch -- python -m retail.ops.mock_stage ingest
+ingest batch 3: Blocked: batch 2 is not complete (ingest=SUCCESS, validate=SUCCESS, transform=FAILED, reconcile=PENDING)
+exit_code=3
+
+[batch 3 ingest attempt 3]
+$ python -m retail.ops.run_stage --stage ingest --batch 3 --require-previous-batch -- python -m retail.ops.mock_stage ingest
+ingest batch 3: Blocked: batch 2 is not complete (ingest=SUCCESS, validate=SUCCESS, transform=FAILED, reconcile=PENDING)
+exit_code=3
+
