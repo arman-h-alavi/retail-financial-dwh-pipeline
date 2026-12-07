@@ -3,7 +3,7 @@
 import sys
 from datetime import timezone
 
-from retail.common.db import connect
+from retail.ops.common_api import connect
 
 MOCK_PREFIX = "MOCK stage double"  # Starts every message of retail.ops.mock_stage, successful or failed.
 MESSAGE_WIDTH = 70
@@ -58,7 +58,7 @@ def main() -> None:
             SELECT b.batch_id, s.stage, coalesce(p.status, 'PENDING'), p.duration_s,
                    extract(epoch FROM clock_timestamp() - p.started_at),
                    p.rows_in, p.rows_valid, p.rows_rejected, p.rows_duplicate,
-                   p.started_at, t.last_success, p.triggered_by, p.message
+                   p.started_at, t.last_success_at, p.triggered_by, p.message
             FROM ops.batch AS b
             CROSS JOIN (VALUES (1, 'ingest'), (2, 'validate'), (3, 'transform'),
                                (4, 'reconcile')) AS s(position, stage)

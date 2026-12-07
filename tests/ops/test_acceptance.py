@@ -1173,6 +1173,8 @@ class RcaScenario:
     def run_batches(self, first, last, label, *, failed=False, extra_env=None):
         self.steps.append((first, last, label, failed, sorted(extra_env or {})))
         if label == "damaged_batch2":
+            # The contract's DATA_DIR and the skeleton's DATA_ROOT must both lead to the damaged copy.
+            assert extra_env["DATA_ROOT"] == extra_env["DATA_DIR"]
             copy = os.path.join(extra_env["DATA_DIR"], "dev", acceptance.DAMAGED_FILE)
             with open(copy, "rb") as stream:
                 self.seen_by_ingest = hashlib.sha256(stream.read()).hexdigest()
@@ -1205,7 +1207,7 @@ def data(tmp_path, monkeypatch):
 def test_rca_damages_only_a_copy_and_retests_from_the_real_folder(data):
     scenario = RcaScenario(data.evidence, data.origin)
     acceptance.rca(scenario)
-    assert scenario.steps == [(2, 2, "damaged_batch2", True, ["DATA_DIR"]), "failure_pipeline_status",
+    assert scenario.steps == [(2, 2, "damaged_batch2", True, ["DATA_DIR", "DATA_ROOT"]), "failure_pipeline_status",
                               (2, 2, "repaired_batch2", False, []), "repaired_pipeline_status"]
     assert (data.origin / acceptance.DAMAGED_FILE).read_bytes() == data.content  # The source is untouched.
     hashes = dict(line.split("=", 1) for line in (data.evidence / "hashes.txt").read_text().splitlines())

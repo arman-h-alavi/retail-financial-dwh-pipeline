@@ -41,8 +41,7 @@ from pathlib import Path
 
 from psycopg import sql
 
-from retail.common.config import data_dir, dataset, db_name
-from retail.common.db import connect
+from retail.ops.common_api import connect, data_dir, dataset, db_name
 from retail.ops.mock_stage import MARKER
 from retail.ops.pgtools import client_version, drop_database, require_matching_clients
 from retail.ops.run_stage import incomplete
@@ -1096,7 +1095,9 @@ def rca(scenario: Scenario) -> None:
         save(scenario.evidence / "hashes.txt", "".join(facts))
 
         cutoff = scenario.latest_run_id()
-        scenario.run_batches(2, 2, "damaged_batch2", failed=True, extra_env={"DATA_DIR": temp})
+        # DATA_DIR is the name in contract section 6; the first skeleton of retail.common reads
+        # DATA_ROOT instead. Both name the folder above <dataset>/, so the loader finds the copy either way.
+        scenario.run_batches(2, 2, "damaged_batch2", failed=True, extra_env={"DATA_DIR": temp, "DATA_ROOT": temp})
         logs = scenario.outputs("damaged_batch2", 2, "ingest")
         attempts = scenario.attempts("failed_ingest_attempts", cutoff, 2, "ingest", ["FAILED"] * (RETRIES + 1))
 

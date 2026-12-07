@@ -11,7 +11,7 @@ from pathlib import Path
 
 import psycopg
 
-from retail.common.db import connect
+from retail.ops.common_api import connect
 from retail.ops.pgtools import drop_database, require_matching_clients
 from retail.ops.snapshot import compare, kpis, save, table_counts
 

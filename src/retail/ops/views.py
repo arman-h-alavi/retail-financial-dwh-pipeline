@@ -1,13 +1,15 @@
 """Install the operations views after sql/00_common.sql has been applied."""
 
-from retail.common.db import connect
+from retail.ops.common_api import connect
 
 
 def install() -> None:
     with connect() as conn:
+        # The same columns as the placeholder of this view in sql/00_common.sql: CREATE OR REPLACE
+        # VIEW cannot rename a column, so a database initialised with that file would refuse others.
         conn.execute("""
             CREATE OR REPLACE VIEW ops.v_last_success AS
-            SELECT batch_id, stage, max(finished_at) AS last_success
+            SELECT batch_id, stage, max(finished_at) AS last_success_at
             FROM ops.pipeline_run
             WHERE status = 'SUCCESS'
             GROUP BY batch_id, stage

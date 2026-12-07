@@ -27,9 +27,7 @@ import time
 
 from psycopg import sql
 
-from retail.common.config import data_dir
-from retail.common.db import connect
-from retail.common.summary import emit_summary
+from retail.ops.common_api import connect, data_dir, emit_summary
 
 MARKER = "Controlled failure inside the transform transaction"
 MOCK_PREFIX = "MOCK stage double"

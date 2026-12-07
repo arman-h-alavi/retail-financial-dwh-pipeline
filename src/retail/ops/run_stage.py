@@ -25,8 +25,7 @@ from dataclasses import dataclass, field
 
 import psycopg
 
-from retail.common.config import dataset
-from retail.common.db import connect
+from retail.ops.common_api import connect, dataset
 
 STAGES = ("ingest", "validate", "transform", "reconcile")
 COUNTS = ("rows_in", "rows_valid", "rows_rejected", "rows_duplicate")
