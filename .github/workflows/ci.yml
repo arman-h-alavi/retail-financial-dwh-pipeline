@@ -3,10 +3,38 @@ on: [pull_request, push]
 jobs:
   test:
     runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:16.6
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: ci_admin
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      DATASET: dev
+      PGHOST: localhost
+      PGPORT: "5432"
+      PGUSER: retail_etl
+      PGPASSWORD: ci_etl_pw
+      API_PGUSER: retail_ro
+      API_PGPASSWORD: ci_ro_pw
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.11"}
       - run: pip install -r requirements.txt && pip install -e .
       - run: ruff check src tests
+      - name: Init databases (same script as Compose)
+        env:
+          PGUSER: postgres
+          PGPASSWORD: ci_admin
+          POSTGRES_USER: postgres
+          ETL_PASSWORD: ci_etl_pw
+          RO_PASSWORD: ci_ro_pw
+          SQL_DIR: ${{ github.workspace }}/sql
+        run: bash docker/initdb/01_init.sh
       - run: pytest -q
+      - run: docker build -f docker/Dockerfile -t retail:ci .

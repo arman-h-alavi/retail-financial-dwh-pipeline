@@ -37,6 +37,16 @@ services:
     cpus: 2
     mem_limit: 2g
 
+  test:
+    profiles: ["test"]
+    build: {context: ., dockerfile: docker/Dockerfile}
+    command: ["pytest","-q"]
+    environment: *appenv
+    volumes: ["./data:/data:ro"]
+    depends_on: {postgres: {condition: service_healthy}}
+    cpus: 1
+    mem_limit: 512m
+
   api:
     profiles: ["api"]
     build: {context: ., dockerfile: docker/Dockerfile}
