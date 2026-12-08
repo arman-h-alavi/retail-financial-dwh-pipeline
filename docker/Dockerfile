@@ -7,6 +7,7 @@ COPY src ./src
 COPY sql ./sql
 COPY scripts ./scripts
 COPY tools ./tools
+COPY tests ./tests
 RUN pip install --no-cache-dir -e . && useradd -m app && chown -R app /app
 USER app
 CMD ["python","-c","print('retail image ok')"]
