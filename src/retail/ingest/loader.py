@@ -38,23 +38,36 @@ def parse_manifest(base_or_file: pathlib.Path) -> dict[str, Any]:
 
 
 def _manifest_entry(manifest: dict[str, Any], filename: str) -> dict[str, Any]:
-    files = manifest.get("files", manifest)
     target_base = pathlib.Path(filename).name
-    if isinstance(files, dict):
-        for key, val in files.items():
-            if pathlib.Path(str(key)).name == target_base:
-                if isinstance(val, dict):
-                    return val
-                if isinstance(val, str):
-                    return {"sha256": val}
-    elif isinstance(files, list):
-        for item in files:
-            if not isinstance(item, dict):
-                continue
-            raw_name = item.get("filename") or item.get("name") or item.get("file") or item.get("path")
-            if raw_name and pathlib.Path(str(raw_name)).name == target_base:
-                return item
-    raise ValueError(f"File '{filename}' not found in MANIFEST.json")
+    candidates: list[Any] = [manifest]
+    for key in ("files", "sha256", "checksums", "hashes", "artifacts", "entries"):
+        if key in manifest:
+            candidates.append(manifest[key])
+
+    for container in candidates:
+        if isinstance(container, dict):
+            for key, val in container.items():
+                if pathlib.Path(str(key)).name == target_base:
+                    if isinstance(val, dict):
+                        return val
+                    if isinstance(val, str):
+                        return {"sha256": val}
+        elif isinstance(container, list):
+            for item in container:
+                if not isinstance(item, dict):
+                    continue
+                raw_name = (
+                    item.get("filename")
+                    or item.get("name")
+                    or item.get("file")
+                    or item.get("path")
+                )
+                if raw_name and pathlib.Path(str(raw_name)).name == target_base:
+                    return item
+
+    raise ValueError(
+        f"File '{filename}' not found in MANIFEST.json (top-level keys: {list(manifest.keys())})"
+    )
 
 
 def _extract_expected_rows(
@@ -67,25 +80,44 @@ def _extract_expected_rows(
         if field in entry and entry[field] is not None:
             return int(entry[field])
 
-    if batch_id is not None:
-        batches = manifest.get("stats", {}).get("batches", {})
-        if isinstance(batches, dict):
-            candidates = {str(batch_id), f"0{batch_id}", f"batch_{batch_id}", f"batch_0{batch_id}"}
-            batch_stats: dict[str, Any] | None = None
-            for b_key, b_val in batches.items():
-                norm_key = str(b_key).replace("batch_", "").lstrip("0") or "0"
-                if str(b_key) in candidates or norm_key == str(batch_id):
-                    if isinstance(b_val, dict):
-                        batch_stats = b_val
-                        break
-            if batch_stats is not None:
-                metric_key = (
-                    "pos"
-                    if filename.startswith("pos_")
-                    else ("online" if filename.startswith("online_") else "returns")
-                )
-                if metric_key in batch_stats and batch_stats[metric_key] is not None:
-                    return int(batch_stats[metric_key])
+    target_base = pathlib.Path(filename).name
+    for counts_key in ("row_counts", "counts", "rows"):
+        counts_map = manifest.get(counts_key)
+        if isinstance(counts_map, dict):
+            for k, v in counts_map.items():
+                if pathlib.Path(str(k)).name == target_base and v is not None:
+                    return int(v)
+
+    stats = manifest.get("stats")
+    if isinstance(stats, dict):
+        if batch_id is None:
+            ref_key = target_base.removesuffix(".csv")
+            if ref_key in stats and isinstance(stats[ref_key], (int, str)):
+                return int(stats[ref_key])
+        else:
+            batches = stats.get("batches")
+            if isinstance(batches, dict):
+                candidates = {
+                    str(batch_id),
+                    f"0{batch_id}",
+                    f"batch_{batch_id}",
+                    f"batch_0{batch_id}",
+                }
+                batch_stats: dict[str, Any] | None = None
+                for b_key, b_val in batches.items():
+                    norm_key = str(b_key).replace("batch_", "").lstrip("0") or "0"
+                    if str(b_key) in candidates or norm_key == str(batch_id):
+                        if isinstance(b_val, dict):
+                            batch_stats = b_val
+                            break
+                if batch_stats is not None:
+                    metric_key = (
+                        "pos"
+                        if target_base.startswith("pos_")
+                        else ("online" if target_base.startswith("online_") else "returns")
+                    )
+                    if metric_key in batch_stats and batch_stats[metric_key] is not None:
+                        return int(batch_stats[metric_key])
     return None
 
 

@@ -1,3 +1,8 @@
+ Container retail-financial-dwh-pipeline-postgres-1 Running 
+ Container retail-financial-dwh-pipeline-postgres-1 Waiting 
+ Container retail-financial-dwh-pipeline-postgres-1 Healthy 
+ Container retail-financial-dwh-pipeline-etl-run-93755d00edac Creating 
+ Container retail-financial-dwh-pipeline-etl-run-93755d00edac Created 
 INFO PASS customer_changes.csv
 INFO PASS customers.csv
 INFO PASS online_batch_01.jsonl.gz
