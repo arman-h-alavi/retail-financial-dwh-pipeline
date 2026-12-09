@@ -30,8 +30,10 @@ def test_quality_fixture_isolated(monkeypatch: pytest.MonkeyPatch) -> None:
                 ("REJECTED", "NULL_REQUIRED_FIELD"),
             ]
 
-    # Ensure fixture never touches retail_dev
+    # Ensure fixture never touches retail_dev (even if retail_dev is uninitialized)
     with connect("dev") as conn:
         with conn.cursor() as cur:
-            cur.execute("SELECT COUNT(*) FROM raw.online_sales WHERE source_file = 'quality_fixture.jsonl';")
-            assert cur.fetchone()[0] == 0
+            cur.execute("SELECT to_regclass('raw.online_sales');")
+            if cur.fetchone()[0] is not None:
+                cur.execute("SELECT COUNT(*) FROM raw.online_sales WHERE source_file = 'quality_fixture.jsonl';")
+                assert cur.fetchone()[0] == 0

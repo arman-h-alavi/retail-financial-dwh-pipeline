@@ -1,1 +1,4 @@
-{"stage":"init","dataset":"dev","batch_id":null,"status":"SUCCESS","rows_in":0,"rows_valid":0,"rows_rejected":0,"rows_duplicate":0,"duration_s":0.044}
+{"stage":"init","dataset":"dev","batch_id":null,"status":"SUCCESS","rows_in":0,"rows_valid":0,"rows_rejected":0,"rows_duplicate":0,"duration_s":0.019}
+{"stage":"ingest","dataset":"dev","batch_id":1,"status":"SUCCESS","rows_in":3505,"rows_valid":3505,"rows_rejected":0,"rows_duplicate":0,"duration_s":0.044}
+{"stage":"ingest","dataset":"dev","batch_id":2,"status":"SUCCESS","rows_in":3559,"rows_valid":3559,"rows_rejected":0,"rows_duplicate":0,"duration_s":0.037}
+{"stage":"ingest","dataset":"dev","batch_id":3,"status":"SUCCESS","rows_in":3536,"rows_valid":3536,"rows_rejected":0,"rows_duplicate":0,"duration_s":0.048}

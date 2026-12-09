@@ -594,7 +594,7 @@ def collect_batch_metrics(cur: psycopg.Cursor[Any], batch_id: int) -> dict[str, 
     }
 
 
-def run_validate(batch_id: int, ds: str | None = None) -> dict[str, int]:
+def run_validate(batch_id: int, ds: str | None = None) -> tuple[str, dict[str, int]]:
     if batch_id not in (1, 2, 3):
         raise ValueError(f"Invalid batch_id={batch_id}; expected 1, 2, or 3")
 
@@ -622,4 +622,6 @@ def run_validate(batch_id: int, ds: str | None = None) -> dict[str, int]:
             validate_and_upsert_returns(cur, batch_id, validated_at)
             metrics = collect_batch_metrics(cur, batch_id)
 
-    return metrics
+        conn.commit()
+
+    return active_ds, metrics
