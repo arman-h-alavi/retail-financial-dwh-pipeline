@@ -5,7 +5,6 @@ import gzip
 import hashlib
 import json
 import pathlib
-import time
 from datetime import datetime, timezone
 from typing import Any
 
@@ -13,7 +12,6 @@ import psycopg
 
 from retail.common.config import data_dir, dataset
 from retail.common.db import connect
-from retail.common.summary import emit_summary
 
 REF_FILES: list[tuple[str, str, list[str]]] = [
     ("customers.csv", "raw.customers", ["customer_id", "segment", "region"]),
@@ -31,8 +29,8 @@ def sha256_file(path: pathlib.Path) -> str:
     return digest.hexdigest().lower()
 
 
-def _load_manifest(base: pathlib.Path) -> dict[str, Any]:
-    manifest_path = base / "MANIFEST.json"
+def parse_manifest(base_or_file: pathlib.Path) -> dict[str, Any]:
+    manifest_path = base_or_file / "MANIFEST.json" if base_or_file.is_dir() else base_or_file
     if not manifest_path.exists():
         raise FileNotFoundError(f"MANIFEST.json not found at {manifest_path}")
     with manifest_path.open("r", encoding="utf-8") as f:
@@ -59,7 +57,12 @@ def _manifest_entry(manifest: dict[str, Any], filename: str) -> dict[str, Any]:
     raise ValueError(f"File '{filename}' not found in MANIFEST.json")
 
 
-def _extract_expected_rows(manifest: dict[str, Any], entry: dict[str, Any], filename: str, batch_id: int | None) -> int | None:
+def _extract_expected_rows(
+    manifest: dict[str, Any],
+    entry: dict[str, Any],
+    filename: str,
+    batch_id: int | None,
+) -> int | None:
     for field in ("rows", "row_count"):
         if field in entry and entry[field] is not None:
             return int(entry[field])
@@ -76,10 +79,13 @@ def _extract_expected_rows(manifest: dict[str, Any], entry: dict[str, Any], file
                         batch_stats = b_val
                         break
             if batch_stats is not None:
-                metric_key = "pos" if filename.startswith("pos_") else ("online" if filename.startswith("online_") else "returns")
+                metric_key = (
+                    "pos"
+                    if filename.startswith("pos_")
+                    else ("online" if filename.startswith("online_") else "returns")
+                )
                 if metric_key in batch_stats and batch_stats[metric_key] is not None:
                     return int(batch_stats[metric_key])
-
     return None
 
 
@@ -89,7 +95,7 @@ def _open_text(path: pathlib.Path):
     return path.open("r", encoding="utf-8", newline="")
 
 
-def _copy_csv(
+def copy_csv_file(
     cur: psycopg.Cursor[Any],
     path: pathlib.Path,
     table: str,
@@ -122,13 +128,14 @@ def _copy_csv(
     return row_num
 
 
-def _copy_jsonl(
+def copy_jsonl_file(
     cur: psycopg.Cursor[Any],
     path: pathlib.Path,
-    table: str,
-    batch_id: int,
-    loaded_at: datetime,
+    table: str = "raw.online_sales",
+    batch_id: int = 0,
+    loaded_at: datetime | None = None,
 ) -> int:
+    ts = loaded_at or datetime.now(timezone.utc)
     source_file = path.name
     cur.execute(f"DELETE FROM {table} WHERE source_file = %s", (source_file,))
     copy_sql = f"COPY {table} (batch_id, source_file, row_num, raw_line, loaded_at) FROM STDIN"
@@ -140,7 +147,7 @@ def _copy_jsonl(
             if not stripped:
                 continue
             row_num += 1
-            copy.write_row([batch_id, source_file, row_num, stripped, loaded_at])
+            copy.write_row([batch_id, source_file, row_num, stripped, ts])
     return row_num
 
 
@@ -190,14 +197,42 @@ def _verify_expected_count(
         raise ValueError(f"Row count mismatch for {filename}: expected {expected}, got {actual}")
 
 
-def run_load(batch_id: int, ds: str | None = None) -> int:
+def load_reference_files(
+    cur: psycopg.Cursor[Any],
+    base: pathlib.Path,
+    manifest: dict[str, Any] | None,
+    loaded_at: datetime,
+    *,
+    force: bool = False,
+) -> None:
+    for filename, table, cols in REF_FILES:
+        fpath = base / filename
+        if manifest is not None:
+            entry = _manifest_entry(manifest, filename)
+            actual_sha = _validate_and_hash_file(fpath, entry, filename)
+        else:
+            entry = {}
+            actual_sha = sha256_file(fpath)
+
+        if not force:
+            cur.execute("SELECT sha256 FROM ops.file_load WHERE source_file = %s", (filename,))
+            existing = cur.fetchone()
+            if existing and str(existing[0]).lower() == actual_sha:
+                continue
+
+        count = copy_csv_file(cur, fpath, table, cols, None, loaded_at)
+        if manifest is not None:
+            _verify_expected_count(manifest, entry, filename, None, count)
+        _upsert_file_load(cur, filename, None, actual_sha, count, loaded_at)
+
+
+def run_load(batch_id: int, ds: str | None = None) -> tuple[str, int]:
     if batch_id not in (1, 2, 3):
         raise ValueError(f"batch_id must be 1, 2, or 3; got {batch_id}")
 
-    t0 = time.perf_counter()
     active_ds = ds or dataset()
     base = data_dir(active_ds)
-    manifest = _load_manifest(base)
+    manifest = parse_manifest(base)
     now_utc = datetime.now(timezone.utc)
 
     batch_specs: list[tuple[str, str, str, list[str]]] = [
@@ -237,14 +272,6 @@ def run_load(batch_id: int, ds: str | None = None) -> int:
         ),
     ]
 
-    # Pre-validate existence and SHA-256 before opening a DB connection
-    ref_digests: dict[str, tuple[pathlib.Path, dict[str, Any], str]] = {}
-    for filename, _, _ in REF_FILES:
-        fpath = base / filename
-        entry = _manifest_entry(manifest, filename)
-        digest = _validate_and_hash_file(fpath, entry, filename)
-        ref_digests[filename] = (fpath, entry, digest)
-
     batch_digests: dict[str, tuple[pathlib.Path, dict[str, Any], str]] = {}
     for filename, _, _, _ in batch_specs:
         fpath = base / filename
@@ -264,25 +291,14 @@ def run_load(batch_id: int, ds: str | None = None) -> int:
                         f"Cannot load batch {batch_id}: batch {batch_id - 1} has only {prev_count}/{len(batch_specs)} files loaded."
                     )
 
-            # 1. Reference files (loaded if absent or SHA-256 changed)
-            for filename, table, cols in REF_FILES:
-                fpath, entry, actual_sha = ref_digests[filename]
-                cur.execute("SELECT sha256 FROM ops.file_load WHERE source_file = %s", (filename,))
-                existing = cur.fetchone()
-                if existing and str(existing[0]).lower() == actual_sha:
-                    continue
+            load_reference_files(cur, base, manifest, now_utc, force=False)
 
-                count = _copy_csv(cur, fpath, table, cols, None, now_utc)
-                _verify_expected_count(manifest, entry, filename, None, count)
-                _upsert_file_load(cur, filename, None, actual_sha, count, now_utc)
-
-            # 2. Batch files
             for filename, table, fmt, cols in batch_specs:
                 fpath, entry, actual_sha = batch_digests[filename]
                 count = (
-                    _copy_csv(cur, fpath, table, cols, batch_id, now_utc)
+                    copy_csv_file(cur, fpath, table, cols, batch_id, now_utc)
                     if fmt == "csv"
-                    else _copy_jsonl(cur, fpath, table, batch_id, now_utc)
+                    else copy_jsonl_file(cur, fpath, table, batch_id, now_utc)
                 )
                 _verify_expected_count(manifest, entry, filename, batch_id, count)
                 _upsert_file_load(cur, filename, batch_id, actual_sha, count, now_utc)
@@ -290,16 +306,4 @@ def run_load(batch_id: int, ds: str | None = None) -> int:
 
         conn.commit()
 
-    duration_s = round(time.perf_counter() - t0, 3)
-    emit_summary(
-        "ingest",
-        batch_id,
-        dataset=active_ds,
-        status="SUCCESS",
-        rows_in=total_rows,
-        rows_valid=total_rows,
-        rows_rejected=0,
-        rows_duplicate=0,
-        duration_s=duration_s,
-    )
-    return total_rows
+    return active_ds, total_rows

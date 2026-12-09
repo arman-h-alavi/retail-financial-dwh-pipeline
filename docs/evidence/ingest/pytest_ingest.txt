@@ -1,0 +1,68 @@
+============================= test session starts ==============================
+platform linux -- Python 3.11.11, pytest-8.3.4, pluggy-1.7.0 -- /usr/local/bin/python3.11
+cachedir: .pytest_cache
+rootdir: /app
+configfile: pyproject.toml
+plugins: anyio-4.16.0
+collecting ... collected 0 items / 4 errors
+
+==================================== ERRORS ====================================
+________________ ERROR collecting tests/ingest/test_fixture.py _________________
+ImportError while importing test module '/app/tests/ingest/test_fixture.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/local/lib/python3.11/importlib/__init__.py:126: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+tests/ingest/test_fixture.py:6: in <module>
+    from retail.ingest.__main__ import main
+src/retail/ingest/__main__.py:11: in <module>
+    from retail.ingest.fixture import run_fixture
+src/retail/ingest/fixture.py:10: in <module>
+    from retail.ingest.loader import copy_jsonl_file, load_reference_files, parse_manifest
+E   ImportError: cannot import name 'copy_jsonl_file' from 'retail.ingest.loader' (/app/src/retail/ingest/loader.py)
+__________ ERROR collecting tests/ingest/test_idempotency_and_acid.py __________
+ImportError while importing test module '/app/tests/ingest/test_idempotency_and_acid.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/local/lib/python3.11/importlib/__init__.py:126: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+tests/ingest/test_idempotency_and_acid.py:8: in <module>
+    from retail.ingest.__main__ import main
+src/retail/ingest/__main__.py:11: in <module>
+    from retail.ingest.fixture import run_fixture
+src/retail/ingest/fixture.py:10: in <module>
+    from retail.ingest.loader import copy_jsonl_file, load_reference_files, parse_manifest
+E   ImportError: cannot import name 'copy_jsonl_file' from 'retail.ingest.loader' (/app/src/retail/ingest/loader.py)
+________________ ERROR collecting tests/ingest/test_manifest.py ________________
+ImportError while importing test module '/app/tests/ingest/test_manifest.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/local/lib/python3.11/importlib/__init__.py:126: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+tests/ingest/test_manifest.py:6: in <module>
+    from retail.ingest.__main__ import main
+src/retail/ingest/__main__.py:11: in <module>
+    from retail.ingest.fixture import run_fixture
+src/retail/ingest/fixture.py:10: in <module>
+    from retail.ingest.loader import copy_jsonl_file, load_reference_files, parse_manifest
+E   ImportError: cannot import name 'copy_jsonl_file' from 'retail.ingest.loader' (/app/src/retail/ingest/loader.py)
+____________ ERROR collecting tests/ingest/test_validation_rules.py ____________
+ImportError while importing test module '/app/tests/ingest/test_validation_rules.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/local/lib/python3.11/importlib/__init__.py:126: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+tests/ingest/test_validation_rules.py:9: in <module>
+    from retail.ingest.__main__ import main
+src/retail/ingest/__main__.py:11: in <module>
+    from retail.ingest.fixture import run_fixture
+src/retail/ingest/fixture.py:10: in <module>
+    from retail.ingest.loader import copy_jsonl_file, load_reference_files, parse_manifest
+E   ImportError: cannot import name 'copy_jsonl_file' from 'retail.ingest.loader' (/app/src/retail/ingest/loader.py)
+=========================== short test summary info ============================
+ERROR tests/ingest/test_fixture.py
+ERROR tests/ingest/test_idempotency_and_acid.py
+ERROR tests/ingest/test_manifest.py
+ERROR tests/ingest/test_validation_rules.py
+!!!!!!!!!!!!!!!!!!! Interrupted: 4 errors during collection !!!!!!!!!!!!!!!!!!!!
+============================== 4 errors in 0.21s ===============================

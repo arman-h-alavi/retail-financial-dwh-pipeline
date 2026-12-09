@@ -60,4 +60,3 @@ CREATE INDEX IF NOT EXISTS idx_oltp_sales_order_customer_id ON oltp.sales_order 
 CREATE INDEX IF NOT EXISTS idx_oltp_sales_order_order_ts   ON oltp.sales_order (order_ts);
 CREATE INDEX IF NOT EXISTS idx_oltp_sales_order_store_id   ON oltp.sales_order (store_id);
 CREATE INDEX IF NOT EXISTS idx_oltp_return_item_line_id    ON oltp.return_item (line_id);
-

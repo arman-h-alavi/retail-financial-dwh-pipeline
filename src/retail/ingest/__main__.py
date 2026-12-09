@@ -59,11 +59,12 @@ def main(argv: list[str] | None = None) -> int:
             return 0
 
         if args.command == "load":
-            rows_in = run_load(args.batch)
+            active_ds, rows_in = run_load(args.batch)
             elapsed = round(time.perf_counter() - t0, 3)
             emit_summary(
                 "ingest",
                 args.batch,
+                dataset=active_ds,
                 status="SUCCESS",
                 rows_in=rows_in,
                 rows_valid=rows_in,
@@ -74,11 +75,12 @@ def main(argv: list[str] | None = None) -> int:
             return 0
 
         if args.command == "validate":
-            metrics = run_validate(args.batch)
+            active_ds, metrics = run_validate(args.batch)
             elapsed = round(time.perf_counter() - t0, 3)
             emit_summary(
                 "validate",
                 args.batch,
+                dataset=active_ds,
                 status="SUCCESS",
                 rows_in=metrics.get("rows_in", 0),
                 rows_valid=metrics.get("rows_valid", 0),
@@ -89,11 +91,12 @@ def main(argv: list[str] | None = None) -> int:
             return 0
 
         if args.command == "fixture":
-            metrics = run_fixture()
+            active_ds, metrics = run_fixture()
             elapsed = round(time.perf_counter() - t0, 3)
             emit_summary(
                 "fixture",
                 0,
+                dataset=active_ds,
                 status="SUCCESS",
                 rows_in=metrics.get("rows_in", 0),
                 rows_valid=metrics.get("rows_valid", 0),
