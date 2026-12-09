@@ -1,0 +1,34 @@
+=== retail_dev ===
+          table_name           | count 
+-------------------------------+-------
+ raw.pos_sales                 |  5957
+ raw.online_sales              |  4043
+ raw.returns                   |   600
+ oltp.order_line               | 10000
+ oltp.sales_order              |  4998
+ oltp.return_item              |   600
+ oltp.customer                 |  2000
+ oltp.product                  |   200
+ oltp.store                    |     9
+ oltp.customer_segment_history |  2500
+ stg.sales_line_non_valid      |     0
+ stg.return_item_non_valid     |     0
+(12 rows)
+
+=== retail_standard ===
+          table_name           |  count  
+-------------------------------+---------
+ oltp.store                    |       9
+ oltp.product                  |    5000
+ oltp.return_item              |   56905
+ stg.return_item_non_valid     |       0
+ raw.returns                   |   56905
+ oltp.customer_segment_history |  100500
+ oltp.customer                 |  100000
+ oltp.sales_order              |  499879
+ oltp.order_line               | 1000000
+ raw.pos_sales                 |  599999
+ stg.sales_line_non_valid      |       0
+ raw.online_sales              |  400001
+(12 rows)
+

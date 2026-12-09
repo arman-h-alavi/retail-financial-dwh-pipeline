@@ -1,0 +1,14 @@
+============================= test session starts ==============================
+platform linux -- Python 3.11.11, pytest-8.3.4, pluggy-1.7.0 -- /usr/local/bin/python3.11
+cachedir: .pytest_cache
+rootdir: /app
+configfile: pyproject.toml
+plugins: anyio-4.16.0
+collecting ... collected 4 items
+
+tests/ingest/test_fixture.py::test_quality_fixture_isolated PASSED       [ 25%]
+tests/ingest/test_idempotency_and_acid.py::test_idempotency_order_and_acid PASSED [ 50%]
+tests/ingest/test_manifest.py::test_dev_end_to_end_manifest_counts PASSED [ 75%]
+tests/ingest/test_validation_rules.py::test_all_sales_and_return_rejection_codes PASSED [100%]
+
+============================== 4 passed in 5.54s ===============================

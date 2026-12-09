@@ -1,0 +1,20 @@
+ Container retail-financial-dwh-pipeline-postgres-1 Running 
+ Container retail-financial-dwh-pipeline-postgres-1 Waiting 
+ Container retail-financial-dwh-pipeline-postgres-1 Healthy 
+ Container retail-financial-dwh-pipeline-etl-run-08bec42da511 Creating 
+ Container retail-financial-dwh-pipeline-etl-run-08bec42da511 Created 
+INFO PASS customer_changes.csv
+INFO PASS customers.csv
+INFO PASS online_batch_01.jsonl.gz
+INFO PASS online_batch_02.jsonl.gz
+INFO PASS online_batch_03.jsonl.gz
+INFO PASS pos_batch_01.csv.gz
+INFO PASS pos_batch_02.csv.gz
+INFO PASS pos_batch_03.csv.gz
+INFO PASS products.csv
+INFO PASS quality_fixture.jsonl
+INFO PASS returns_batch_01.csv.gz
+INFO PASS returns_batch_02.csv.gz
+INFO PASS returns_batch_03.csv.gz
+INFO PASS stores.csv
+INFO All files verified; manifest stats: {'primary_rows': 1000000, 'customers': 100000, 'products': 5000, 'orders': 499879, 'returns': 56905, 'customer_changes': 500, 'batches': {'1': {'pos': 199844, 'online': 133489, 'returns': 16801}, '2': {'pos': 200131, 'online': 133202, 'returns': 20111}, '3': {'pos': 200024, 'online': 133310, 'returns': 19993}}}
