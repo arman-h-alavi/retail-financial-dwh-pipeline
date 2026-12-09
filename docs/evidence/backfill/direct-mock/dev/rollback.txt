@@ -1,0 +1,1 @@
+committed_batch2_transform_rows=0

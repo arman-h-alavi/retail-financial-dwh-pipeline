@@ -1,0 +1,13 @@
+result=PASSED
+scenario=rca
+engine=direct
+mode=mock
+dataset=standard
+database=retail_standard
+started_at_utc=2026-12-07T20:42:00Z
+platform=Windows
+python=3.11.9
+psql=psql (PostgreSQL) 16.11
+server_version=16.11
+engine_note=wrapper commands in DAG order without Airflow; the retry delay is not simulated
+finished_at_utc=2026-12-07T20:42:08Z

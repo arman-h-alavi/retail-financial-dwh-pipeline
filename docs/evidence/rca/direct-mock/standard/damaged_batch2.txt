@@ -1,0 +1,21 @@
+[batch 2 ingest attempt 1]
+$ python -m retail.ops.run_stage --stage ingest --batch 2 --require-previous-batch -- python -m retail.ops.mock_stage ingest
+SHA-256 mismatch for pos_batch_02.csv.gz: expected 2522983c73947b354dd34bbf2e30020644774c11af120bf1d7caa378e7d21d92, got 3a041e4fe4532ab3a3a03f5531e8aec3b37bf87a123ed439f890c171238b6626
+{"stage": "ingest", "batch_id": 2, "status": "FAILED", "rows_in": null, "rows_valid": null, "rows_rejected": null, "rows_duplicate": null, "duration_s": 0.204, "message": "MOCK stage double: SHA-256 mismatch for pos_batch_02.csv.gz: expected 2522983c73947b354dd34bbf2e30020644774c11af120bf1d7caa378e7d21d92, got 3a041e4fe4532ab3a3a03f5531e8aec3b37bf87a123ed439f890c171238b6626"}
+ingest batch 2: MOCK stage double: SHA-256 mismatch for pos_batch_02.csv.gz: expected 2522983c73947b354dd34bbf2e30020644774c11af120bf1d7caa378e7d21d92, got 3a041e4fe4532ab3a3a03f5531e8aec3b37bf87a123ed439f890c171238b6626 | Command exited with code 1
+exit_code=1
+
+[batch 2 ingest attempt 2]
+$ python -m retail.ops.run_stage --stage ingest --batch 2 --require-previous-batch -- python -m retail.ops.mock_stage ingest
+SHA-256 mismatch for pos_batch_02.csv.gz: expected 2522983c73947b354dd34bbf2e30020644774c11af120bf1d7caa378e7d21d92, got 3a041e4fe4532ab3a3a03f5531e8aec3b37bf87a123ed439f890c171238b6626
+{"stage": "ingest", "batch_id": 2, "status": "FAILED", "rows_in": null, "rows_valid": null, "rows_rejected": null, "rows_duplicate": null, "duration_s": 0.203, "message": "MOCK stage double: SHA-256 mismatch for pos_batch_02.csv.gz: expected 2522983c73947b354dd34bbf2e30020644774c11af120bf1d7caa378e7d21d92, got 3a041e4fe4532ab3a3a03f5531e8aec3b37bf87a123ed439f890c171238b6626"}
+ingest batch 2: MOCK stage double: SHA-256 mismatch for pos_batch_02.csv.gz: expected 2522983c73947b354dd34bbf2e30020644774c11af120bf1d7caa378e7d21d92, got 3a041e4fe4532ab3a3a03f5531e8aec3b37bf87a123ed439f890c171238b6626 | Command exited with code 1
+exit_code=1
+
+[batch 2 ingest attempt 3]
+$ python -m retail.ops.run_stage --stage ingest --batch 2 --require-previous-batch -- python -m retail.ops.mock_stage ingest
+SHA-256 mismatch for pos_batch_02.csv.gz: expected 2522983c73947b354dd34bbf2e30020644774c11af120bf1d7caa378e7d21d92, got 3a041e4fe4532ab3a3a03f5531e8aec3b37bf87a123ed439f890c171238b6626
+{"stage": "ingest", "batch_id": 2, "status": "FAILED", "rows_in": null, "rows_valid": null, "rows_rejected": null, "rows_duplicate": null, "duration_s": 0.203, "message": "MOCK stage double: SHA-256 mismatch for pos_batch_02.csv.gz: expected 2522983c73947b354dd34bbf2e30020644774c11af120bf1d7caa378e7d21d92, got 3a041e4fe4532ab3a3a03f5531e8aec3b37bf87a123ed439f890c171238b6626"}
+ingest batch 2: MOCK stage double: SHA-256 mismatch for pos_batch_02.csv.gz: expected 2522983c73947b354dd34bbf2e30020644774c11af120bf1d7caa378e7d21d92, got 3a041e4fe4532ab3a3a03f5531e8aec3b37bf87a123ed439f890c171238b6626 | Command exited with code 1
+exit_code=1
+

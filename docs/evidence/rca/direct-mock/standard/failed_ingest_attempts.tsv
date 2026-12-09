@@ -1,0 +1,4 @@
+run_id	status	triggered_by	message
+26	FAILED	direct__2025-01-21T00:00:00+00:00	MOCK stage double: SHA-256 mismatch for pos_batch_02.csv.gz: expected 2522983c73947b354dd34bbf2e30020644774c11af120bf1d7caa378e7d21d92, got 3a041e4fe4532ab3a3a03f5531e8aec3b37bf87a123ed439f890c171238b6626 | Command exited with code 1
+27	FAILED	direct__2025-01-21T00:00:00+00:00	MOCK stage double: SHA-256 mismatch for pos_batch_02.csv.gz: expected 2522983c73947b354dd34bbf2e30020644774c11af120bf1d7caa378e7d21d92, got 3a041e4fe4532ab3a3a03f5531e8aec3b37bf87a123ed439f890c171238b6626 | Command exited with code 1
+28	FAILED	direct__2025-01-21T00:00:00+00:00	MOCK stage double: SHA-256 mismatch for pos_batch_02.csv.gz: expected 2522983c73947b354dd34bbf2e30020644774c11af120bf1d7caa378e7d21d92, got 3a041e4fe4532ab3a3a03f5531e8aec3b37bf87a123ed439f890c171238b6626 | Command exited with code 1
