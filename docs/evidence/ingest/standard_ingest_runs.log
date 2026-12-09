@@ -1,4 +1,7 @@
-{"stage":"init","dataset":"standard","batch_id":null,"status":"SUCCESS","rows_in":0,"rows_valid":0,"rows_rejected":0,"rows_duplicate":0,"duration_s":0.078}
-{"stage":"ingest","dataset":"standard","batch_id":1,"status":"SUCCESS","rows_in":350134,"rows_valid":350134,"rows_rejected":0,"rows_duplicate":0,"duration_s":2.743}
-{"stage":"ingest","dataset":"standard","batch_id":2,"status":"SUCCESS","rows_in":353444,"rows_valid":353444,"rows_rejected":0,"rows_duplicate":0,"duration_s":2.36}
-{"stage":"ingest","dataset":"standard","batch_id":3,"status":"SUCCESS","rows_in":353327,"rows_valid":353327,"rows_rejected":0,"rows_duplicate":0,"duration_s":2.616}
+{"stage":"init","dataset":"standard","batch_id":null,"status":"SUCCESS","rows_in":0,"rows_valid":0,"rows_rejected":0,"rows_duplicate":0,"duration_s":0.065}
+{"stage":"ingest","dataset":"standard","batch_id":1,"status":"SUCCESS","rows_in":350134,"rows_valid":350134,"rows_rejected":0,"rows_duplicate":0,"duration_s":2.199}
+{"stage":"validate","dataset":"standard","batch_id":1,"status":"SUCCESS","rows_in":350134,"rows_valid":350134,"rows_rejected":0,"rows_duplicate":0,"duration_s":33.418}
+{"stage":"ingest","dataset":"standard","batch_id":2,"status":"SUCCESS","rows_in":353444,"rows_valid":353444,"rows_rejected":0,"rows_duplicate":0,"duration_s":1.906}
+{"stage":"validate","dataset":"standard","batch_id":2,"status":"SUCCESS","rows_in":353444,"rows_valid":353444,"rows_rejected":0,"rows_duplicate":0,"duration_s":34.243}
+{"stage":"ingest","dataset":"standard","batch_id":3,"status":"SUCCESS","rows_in":353327,"rows_valid":353327,"rows_rejected":0,"rows_duplicate":0,"duration_s":1.839}
+{"stage":"validate","dataset":"standard","batch_id":3,"status":"SUCCESS","rows_in":353327,"rows_valid":353327,"rows_rejected":0,"rows_duplicate":0,"duration_s":34.374}
