@@ -1,0 +1,28 @@
+ sale_batch_id | channel |  category   | order_count | returned_units | sold_units | return_rate 
+---------------+---------+-------------+-------------+----------------+------------+-------------
+             1 | ONLINE  | APPAREL     |         291 |             24 |        868 |    0.027650
+             1 | ONLINE  | ELECTRONICS |         300 |             28 |        915 |    0.030601
+             1 | ONLINE  | HOME        |         288 |             55 |        859 |    0.064028
+             1 | ONLINE  | SPORT       |         269 |             36 |        781 |    0.046095
+             1 | POS     | APPAREL     |         402 |             59 |       1222 |    0.048282
+             1 | POS     | ELECTRONICS |         408 |             42 |       1201 |    0.034971
+             1 | POS     | HOME        |         428 |             65 |       1304 |    0.049847
+             1 | POS     | SPORT       |         432 |             56 |       1272 |    0.044025
+             2 | ONLINE  | APPAREL     |         270 |             42 |        822 |    0.051095
+             2 | ONLINE  | ELECTRONICS |         290 |             40 |        860 |    0.046512
+             2 | ONLINE  | HOME        |         282 |             34 |        830 |    0.040964
+             2 | ONLINE  | SPORT       |         261 |             30 |        791 |    0.037927
+             2 | POS     | APPAREL     |         438 |             75 |       1329 |    0.056433
+             2 | POS     | ELECTRONICS |         418 |             65 |       1215 |    0.053498
+             2 | POS     | HOME        |         418 |             45 |       1296 |    0.034722
+             2 | POS     | SPORT       |         422 |             55 |       1262 |    0.043582
+             3 | ONLINE  | APPAREL     |         301 |             29 |        872 |    0.033257
+             3 | ONLINE  | ELECTRONICS |         272 |             39 |        800 |    0.048750
+             3 | ONLINE  | HOME        |         293 |             37 |        877 |    0.042189
+             3 | ONLINE  | SPORT       |         303 |             32 |        934 |    0.034261
+             3 | POS     | APPAREL     |         416 |             41 |       1254 |    0.032695
+             3 | POS     | ELECTRONICS |         437 |             43 |       1310 |    0.032824
+             3 | POS     | HOME        |         398 |             40 |       1127 |    0.035492
+             3 | POS     | SPORT       |         409 |             32 |       1191 |    0.026868
+(24 rows)
+
