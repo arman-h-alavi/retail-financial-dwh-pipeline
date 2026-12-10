@@ -1,0 +1,66 @@
+=========================================================================
+RECORD LINEAGE TRACE FOR line_id = L000002534
+=========================================================================
+
+--- [1/6] RAW LAYER (raw.pos_sales / raw.online_sales / raw.returns) ---
+ channel | batch_id |     source_file     | row_num |  line_id   |   order_id    |       order_ts       | customer_id | product_id | store_id | quantity | unit_price_minor | unit_discount_minor | unit_cost_minor 
+---------+----------+---------------------+---------+------------+---------------+----------------------+-------------+------------+----------+----------+------------------+---------------------+-----------------
+ POS     |        1 | pos_batch_01.csv.gz |    1499 | L000002534 | POS-000001256 | 2025-01-16T14:08:30Z | C0000327    | P000016    | S07      | 1        | 2600             | 260                 | 1560
+(1 row)
+
+ batch_id |       source_file       | row_num | return_id  |  line_id   |      return_ts       | quantity 
+----------+-------------------------+---------+------------+------------+----------------------+----------
+        2 | returns_batch_02.csv.gz |       2 | R000000155 | L000002534 | 2025-01-21T14:08:30Z | 1
+(1 row)
+
+
+--- [2/6] STAGING LAYER (stg.sales_line / stg.return_item) ---
+ batch_id | channel |     source_file     | row_num |  line_id   |   order_id    |        order_ts        | customer_id | status | reject_reason 
+----------+---------+---------------------+---------+------------+---------------+------------------------+-------------+--------+---------------
+        1 | POS     | pos_batch_01.csv.gz |    1499 | L000002534 | POS-000001256 | 2025-01-16 14:08:30+00 | C0000327    | VALID  | 
+(1 row)
+
+ batch_id |       source_file       | row_num | return_id  |  line_id   |       return_ts        | quantity | status | reject_reason 
+----------+-------------------------+---------+------------+------------+------------------------+----------+--------+---------------
+        2 | returns_batch_02.csv.gz |       2 | R000000155 | L000002534 | 2025-01-21 14:08:30+00 |        1 | VALID  | 
+(1 row)
+
+
+--- [3/6] OLTP LAYER (order_line, sales_order, return_item, segment history) ---
+  line_id   |   order_id    |        order_ts        | customer_id | current_oltp_segment | store_id | product_id | quantity | unit_price_minor | unit_discount_minor | unit_cost_minor | batch_id 
+------------+---------------+------------------------+-------------+----------------------+----------+------------+----------+------------------+---------------------+-----------------+----------
+ L000002534 | POS-000001256 | 2025-01-16 14:08:30+00 | C0000327    | VIP                  | S07      | P000016    |        1 |             2600 |                 260 |            1560 |        1
+(1 row)
+
+ customer_id | segment |      effective_ts      | source  
+-------------+---------+------------------------+---------
+ C0000327    | REGULAR | 1900-01-01 00:00:00+00 | INITIAL
+ C0000327    | VIP     | 2025-01-21 00:00:00+00 | CHANGE
+(2 rows)
+
+ return_id  |  line_id   |       return_ts        | quantity | batch_id 
+------------+------------+------------------------+----------+----------
+ R000000155 | L000002534 | 2025-01-21 14:08:30+00 |        1 |        2
+(1 row)
+
+
+--- [4/6] DWH FACT_SALES + SCD TYPE 2 CUSTOMER VERSION ---
+  line_id   |   order_id    |        order_ts        | order_date_key | batch_id | store_id | channel | product_id | category | customer_sk | customer_id | mapped_segment_at_order |       valid_from       |        valid_to        | is_current | quantity | sales_after_discount_minor | sales_cost_minor 
+------------+---------------+------------------------+----------------+----------+----------+---------+------------+----------+-------------+-------------+-------------------------+------------------------+------------------------+------------+----------+----------------------------+------------------
+ L000002534 | POS-000001256 | 2025-01-16 14:08:30+00 |       20250116 |        1 | S07      | POS     | P000016    | APPAREL  |         327 | C0000327    | REGULAR                 | 1900-01-01 00:00:00+00 | 2025-01-21 00:00:00+00 | f          |        1 |                       2340 |             1560
+(1 row)
+
+
+--- [5/6] DWH FACT_RETURNS (attributed to original sale customer_sk) ---
+ return_id  |  line_id   |       return_ts        | return_date_key | return_batch_id | sale_date_key | sale_batch_id | customer_sk | return_mapped_segment |       valid_from       |        valid_to        | is_current | return_quantity | refund_minor | returned_cost_minor 
+------------+------------+------------------------+-----------------+-----------------+---------------+---------------+-------------+-----------------------+------------------------+------------------------+------------+-----------------+--------------+---------------------
+ R000000155 | L000002534 | 2025-01-21 14:08:30+00 |        20250121 |               2 |      20250116 |             1 |         327 | REGULAR               | 1900-01-01 00:00:00+00 | 2025-01-21 00:00:00+00 | f          |               1 |         2340 |                1560
+(1 row)
+
+
+--- [6/6] KPI CONTRIBUTION (net_sales_minor & gross_profit_minor) ---
+  line_id   | sold_units | returned_units | sales_after_discount_minor | refund_minor | net_sales_minor | sales_cost_minor | returned_cost_minor | net_cost_minor | gross_profit_minor 
+------------+------------+----------------+----------------------------+--------------+-----------------+------------------+---------------------+----------------+--------------------
+ L000002534 |          1 |              1 |                       2340 |         2340 |               0 |             1560 |                1560 |              0 |                  0
+(1 row)
+
