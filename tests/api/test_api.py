@@ -17,19 +17,27 @@ from retail.common.config import dataset  # noqa: E402
 from retail.common.db import connect  # noqa: E402
 
 
-def _db_available() -> bool:
+def _mart_ready() -> bool:
+    """True only when the mart layer exists AND is populated.
+
+    CI runs `docker/initdb/01_init.sh`, which creates the warehouse schemas but
+    does not build `mart.*`; the API tests must skip there instead of failing
+    with UndefinedTable.
+    """
     try:
         with connect(dataset(), readonly=True) as conn:
             with conn.cursor() as cur:
-                cur.execute("SELECT 1")
-                cur.fetchone()
-        return True
+                cur.execute("SELECT to_regclass('mart.mv_daily_sales')")
+                if cur.fetchone()[0] is None:
+                    return False
+                cur.execute("SELECT count(*) FROM mart.mv_daily_sales")
+                return (cur.fetchone()[0] or 0) > 0
     except Exception:
         return False
 
 
 pytestmark = pytest.mark.skipif(
-    not _db_available(), reason="Postgres / mart layer not available"
+    not _mart_ready(), reason="mart layer not built/populated"
 )
 
 
