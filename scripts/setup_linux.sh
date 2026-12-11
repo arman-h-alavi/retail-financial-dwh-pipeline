@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # One-shot local setup for Linux/macOS (and Git Bash on Windows).
-# Starts Postgres via docker compose, waits until healthy, then runs initdb.
+# Starts Postgres via docker compose and waits until it is healthy.
+# The initdb script (docker/initdb/01_init.sh) runs automatically on the
+# first boot of an empty pgdata volume, so nothing extra is needed here.
 set -euo pipefail
 
 cd "$(dirname "$0")/.."

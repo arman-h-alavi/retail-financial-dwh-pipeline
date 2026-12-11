@@ -26,3 +26,13 @@ curl http://NODE_IP:30080/health
 - API runs as non-root (uid 1000) with readiness/liveness probes on /health.
 - DATASET in the ConfigMap selects retail_dev; switch to retail_standard for the
   standard dataset (never mix the two).
+
+## Docker image mirror (Iran)
+
+Docker Hub is often blocked from Iranian networks (HTTP 403). Pull through a
+mirror and re-tag to the expected name:
+
+    docker pull docker.arvancloud.ir/library/postgres:16.6
+    docker tag  docker.arvancloud.ir/library/postgres:16.6 postgres:16.6
+
+Fallback mirror: docker-mirror.liara.ir/library/postgres:16.6
