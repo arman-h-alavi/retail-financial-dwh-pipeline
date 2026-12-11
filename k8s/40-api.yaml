@@ -1,0 +1,74 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: retail-api
+  namespace: retail-dwh
+spec:
+  type: NodePort
+  selector:
+    app: retail-api
+  ports:
+    - name: http
+      port: 8000
+      targetPort: 8000
+      nodePort: 30080
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: retail-api
+  namespace: retail-dwh
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: retail-api
+  template:
+    metadata:
+      labels:
+        app: retail-api
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+      containers:
+        - name: api
+          image: retail-api:1.0.0
+          imagePullPolicy: IfNotPresent
+          command: ["uvicorn", "retail.api.main:app", "--host", "0.0.0.0", "--port", "8000"]
+          ports:
+            - name: http
+              containerPort: 8000
+          envFrom:
+            - configMapRef:
+                name: retail-config
+          env:
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: retail-secret
+                  key: PGPASSWORD
+            - name: API_PGPASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: retail-secret
+                  key: API_PGPASSWORD
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 30
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "256Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
