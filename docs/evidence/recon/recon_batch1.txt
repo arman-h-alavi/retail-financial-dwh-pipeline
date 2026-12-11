@@ -1,0 +1,48 @@
+ Container retail-financial-dwh-pipeline-postgres-1 Running 
+ Container retail-financial-dwh-pipeline-postgres-1 Waiting 
+ Container retail-financial-dwh-pipeline-postgres-1 Healthy 
+ Container retail-financial-dwh-pipeline-test-run-467af26d9fe9 Creating 
+ Container retail-financial-dwh-pipeline-test-run-467af26d9fe9 Created 
+LEVEL   | CHANNEL | BATCH | METRIC                     | RAW        | DWH        | DIFF
+--------+---------+-------+----------------------------+------------+------------+-----
+BATCH   | ONLINE  | 1     | refund_minor               | 546,490    | 546,490    | 0   
+BATCH   | ONLINE  | 1     | returned_cost_minor        | 375,300    | 375,300    | 0   
+BATCH   | ONLINE  | 1     | returns_count              | 67         | 67         | 0   
+BATCH   | ONLINE  | 1     | returns_units              | 119        | 119        | 0   
+BATCH   | ONLINE  | 1     | sales_after_discount_minor | 14,305,950 | 14,305,950 | 0   
+BATCH   | ONLINE  | 1     | sales_cost_minor           | 9,329,760  | 9,329,760  | 0   
+BATCH   | ONLINE  | 1     | sales_line_count           | 1,351      | 1,351      | 0   
+BATCH   | ONLINE  | 1     | sales_units                | 3,423      | 3,423      | 0   
+BATCH   | POS     | 1     | refund_minor               | 785,570    | 785,570    | 0   
+BATCH   | POS     | 1     | returned_cost_minor        | 504,720    | 504,720    | 0   
+BATCH   | POS     | 1     | returns_count              | 105        | 105        | 0   
+BATCH   | POS     | 1     | returns_units              | 192        | 192        | 0   
+BATCH   | POS     | 1     | sales_after_discount_minor | 21,207,240 | 21,207,240 | 0   
+BATCH   | POS     | 1     | sales_cost_minor           | 13,799,340 | 13,799,340 | 0   
+BATCH   | POS     | 1     | sales_line_count           | 1,982      | 1,982      | 0   
+BATCH   | POS     | 1     | sales_units                | 4,999      | 4,999      | 0   
+CHANNEL | ONLINE  | -     | refund_minor               | 546,490    | 546,490    | 0   
+CHANNEL | ONLINE  | -     | returned_cost_minor        | 375,300    | 375,300    | 0   
+CHANNEL | ONLINE  | -     | returns_count              | 67         | 67         | 0   
+CHANNEL | ONLINE  | -     | returns_units              | 119        | 119        | 0   
+CHANNEL | ONLINE  | -     | sales_after_discount_minor | 14,305,950 | 14,305,950 | 0   
+CHANNEL | ONLINE  | -     | sales_cost_minor           | 9,329,760  | 9,329,760  | 0   
+CHANNEL | ONLINE  | -     | sales_line_count           | 1,351      | 1,351      | 0   
+CHANNEL | ONLINE  | -     | sales_units                | 3,423      | 3,423      | 0   
+CHANNEL | POS     | -     | refund_minor               | 785,570    | 785,570    | 0   
+CHANNEL | POS     | -     | returned_cost_minor        | 504,720    | 504,720    | 0   
+CHANNEL | POS     | -     | returns_count              | 105        | 105        | 0   
+CHANNEL | POS     | -     | returns_units              | 192        | 192        | 0   
+CHANNEL | POS     | -     | sales_after_discount_minor | 21,207,240 | 21,207,240 | 0   
+CHANNEL | POS     | -     | sales_cost_minor           | 13,799,340 | 13,799,340 | 0   
+CHANNEL | POS     | -     | sales_line_count           | 1,982      | 1,982      | 0   
+CHANNEL | POS     | -     | sales_units                | 4,999      | 4,999      | 0   
+TOTAL   | ALL     | -     | refund_minor               | 1,332,060  | 1,332,060  | 0   
+TOTAL   | ALL     | -     | returned_cost_minor        | 880,020    | 880,020    | 0   
+TOTAL   | ALL     | -     | returns_count              | 172        | 172        | 0   
+TOTAL   | ALL     | -     | returns_units              | 311        | 311        | 0   
+TOTAL   | ALL     | -     | sales_after_discount_minor | 35,513,190 | 35,513,190 | 0   
+TOTAL   | ALL     | -     | sales_cost_minor           | 23,129,100 | 23,129,100 | 0   
+TOTAL   | ALL     | -     | sales_line_count           | 3,333      | 3,333      | 0   
+TOTAL   | ALL     | -     | sales_units                | 8,422      | 8,422      | 0   
+{"stage":"reconcile","dataset":"dev","batch_id":1,"status":"SUCCESS","checks":40,"mismatches":0,"total_abs_diff_minor":0,"total_raw_minor":60866608}
