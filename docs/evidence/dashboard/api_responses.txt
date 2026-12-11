@@ -1,0 +1,295 @@
+=== health ===
+{
+  "status": "ok",
+  "dataset": "dev",
+  "last_reconcile_success_at": null
+}
+
+=== summary ===
+{
+  "line_count": 3333,
+  "units": 8422,
+  "revenue_minor": 35513190,
+  "cost_minor": 23129100,
+  "margin_minor": 12384090,
+  "margin_pct": "34.87"
+}
+
+=== daily ===
+[
+  {
+    "sale_date": "2025-01-20",
+    "channel": "POS",
+    "region": "WEST",
+    "category": "SPORT",
+    "line_count": 8,
+    "units": 20,
+    "revenue_minor": 118440,
+    "cost_minor": 75840,
+    "margin_minor": 42600
+  },
+  {
+    "sale_date": "2025-01-20",
+    "channel": "POS",
+    "region": "WEST",
+    "category": "HOME",
+    "line_count": 8,
+    "units": 22,
+    "revenue_minor": 74760,
+    "cost_minor": 49560,
+    "margin_minor": 25200
+  },
+  {
+    "sale_date": "2025-01-20",
+    "channel": "POS",
+    "region": "WEST",
+    "category": "ELECTRONICS",
+    "line_count": 8,
+    "units": 17,
+    "revenue_minor": 108260,
+    "cost_minor": 65340,
+    "margin_minor": 42920
+  },
+  {
+    "sale_date": "2025-01-20",
+    "channel": "POS",
+    "region": "WEST",
+    "category": "APPAREL",
+    "line_count": 11,
+    "units": 23,
+    "revenue_minor": 81840,
+    "cost_minor": 54600,
+    "margin_minor": 27240
+  },
+  {
+    "sale_date": "2025-01-20",
+    "channel": "POS",
+    "region": "SOUTH",
+    "category": "SPORT",
+    "line_count": 7,
+    "units": 18,
+    "revenue_minor": 38720,
+    "cost_minor": 24960,
+    "margin_minor": 13760
+  },
+  {
+    "sale_date": "2025-01-20",
+    "channel": "POS",
+    "region": "SOUTH",
+    "category": "HOME",
+    "line_count": 6,
+    "units": 17,
+    "revenue_minor": 22800,
+    "cost_minor": 13860,
+    "margin_minor": 8940
+  },
+  {
+    "sale_date": "2025-01-20",
+    "channel": "POS",
+    "region": "SOUTH",
+    "category": "ELECTRONICS",
+    "line_count": 8,
+    "units": 20,
+    "revenue_minor": 175860,
+    "cost_minor": 106080,
+    "margin_minor": 69780
+  },
+  {
+    "sale_date": "2025-01-20",
+    "channel": "POS",
+    "region": "SOUTH",
+    "category": "APPAREL",
+    "line_count": 8,
+    "units": 22,
+    "revenue_minor": 119380,
+    "cost_minor": 81120,
+    "margin_minor": 38260
+  },
+  {
+    "sale_date": "2025-01-20",
+    "channel": "POS",
+    "region": "NORTH",
+    "category": "SPORT",
+    "line_count": 10,
+    "units": 18,
+    "revenue_minor": 97400,
+    "cost_minor": 61680,
+    "margin_minor": 35720
+  },
+  {
+    "sale_date": "2025-01-20",
+    "channel": "POS",
+    "region": "NORTH",
+    "category": "HOME",
+    "line_count": 6,
+    "units": 8,
+    "revenue_minor": 51900,
+    "cost_minor": 32400,
+    "margin_minor": 19500
+  }
+]
+
+=== stores ===
+[
+  {
+    "store_id": "WEB",
+    "channel": "ONLINE",
+    "region": "ALL",
+    "line_count": 1351,
+    "units": 3423,
+    "revenue_minor": 14305950,
+    "cost_minor": 9329760,
+    "margin_minor": 4976190,
+    "margin_pct": "34.78"
+  },
+  {
+    "store_id": "S05",
+    "channel": "POS",
+    "region": "SOUTH",
+    "line_count": 256,
+    "units": 645,
+    "revenue_minor": 2842430,
+    "cost_minor": 1854000,
+    "margin_minor": 988430,
+    "margin_pct": "34.77"
+  },
+  {
+    "store_id": "S07",
+    "channel": "POS",
+    "region": "WEST",
+    "line_count": 275,
+    "units": 709,
+    "revenue_minor": 2797770,
+    "cost_minor": 1839060,
+    "margin_minor": 958710,
+    "margin_pct": "34.27"
+  },
+  {
+    "store_id": "S02",
+    "channel": "POS",
+    "region": "EAST",
+    "line_count": 261,
+    "units": 652,
+    "revenue_minor": 2659180,
+    "cost_minor": 1734720,
+    "margin_minor": 924460,
+    "margin_pct": "34.76"
+  },
+  {
+    "store_id": "S01",
+    "channel": "POS",
+    "region": "SOUTH",
+    "line_count": 260,
+    "units": 632,
+    "revenue_minor": 2657310,
+    "cost_minor": 1725060,
+    "margin_minor": 932250,
+    "margin_pct": "35.08"
+  }
+]
+
+=== products ===
+[
+  {
+    "product_id": "P000018",
+    "product_name": "Product 18",
+    "category": "SPORT",
+    "line_count": 138,
+    "units": 350,
+    "revenue_minor": 916160,
+    "cost_minor": 588000,
+    "margin_minor": 328160
+  },
+  {
+    "product_id": "P000016",
+    "product_name": "Product 16",
+    "category": "APPAREL",
+    "line_count": 131,
+    "units": 351,
+    "revenue_minor": 850200,
+    "cost_minor": 547560,
+    "margin_minor": 302640
+  },
+  {
+    "product_id": "P000019",
+    "product_name": "Product 19",
+    "category": "ELECTRONICS",
+    "line_count": 126,
+    "units": 314,
+    "revenue_minor": 849990,
+    "cost_minor": 546360,
+    "margin_minor": 303630
+  },
+  {
+    "product_id": "P000020",
+    "product_name": "Product 20",
+    "category": "APPAREL",
+    "line_count": 109,
+    "units": 260,
+    "revenue_minor": 727800,
+    "cost_minor": 468000,
+    "margin_minor": 259800
+  },
+  {
+    "product_id": "P000017",
+    "product_name": "Product 17",
+    "category": "HOME",
+    "line_count": 113,
+    "units": 287,
+    "revenue_minor": 720630,
+    "cost_minor": 464940,
+    "margin_minor": 255690
+  }
+]
+
+=== returns ===
+[
+  {
+    "return_date": "2025-01-20",
+    "channel": "POS",
+    "category": "SPORT",
+    "return_count": 3,
+    "return_units": 6,
+    "refund_minor": 10640,
+    "returned_cost_minor": 6480
+  },
+  {
+    "return_date": "2025-01-20",
+    "channel": "POS",
+    "category": "HOME",
+    "return_count": 4,
+    "return_units": 8,
+    "refund_minor": 17080,
+    "returned_cost_minor": 10800
+  },
+  {
+    "return_date": "2025-01-20",
+    "channel": "POS",
+    "category": "APPAREL",
+    "return_count": 3,
+    "return_units": 4,
+    "refund_minor": 16260,
+    "returned_cost_minor": 9840
+  },
+  {
+    "return_date": "2025-01-20",
+    "channel": "ONLINE",
+    "category": "SPORT",
+    "return_count": 1,
+    "return_units": 4,
+    "refund_minor": 7200,
+    "returned_cost_minor": 4800
+  },
+  {
+    "return_date": "2025-01-20",
+    "channel": "ONLINE",
+    "category": "HOME",
+    "return_count": 3,
+    "return_units": 4,
+    "refund_minor": 10800,
+    "returned_cost_minor": 6480
+  }
+]
+
+=== recon ===
+[]
