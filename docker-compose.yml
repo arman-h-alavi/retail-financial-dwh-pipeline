@@ -1,3 +1,35 @@
+x-airflow-env: &airflow-env
+  AIRFLOW__CORE__EXECUTOR: LocalExecutor
+  AIRFLOW__CORE__LOAD_EXAMPLES: "False"
+  AIRFLOW__CORE__DAGS_FOLDER: /opt/airflow/repo/dags
+  AIRFLOW__CORE__FERNET_KEY: ${AIRFLOW_FERNET_KEY:-}
+  AIRFLOW__WEBSERVER__SECRET_KEY: ${AIRFLOW_WEBSERVER_SECRET_KEY}
+  AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://retail_etl:${PGPASSWORD}@postgres:5432/airflow
+  AIRFLOW__SCHEDULER__ENABLE_HEALTH_CHECK: "true"
+  # connection settings that the stage commands and the acceptance scenarios read
+  PGHOST: postgres
+  PGPORT: "5432"
+  PGUSER: retail_etl
+  PGPASSWORD: ${PGPASSWORD}
+  API_PGUSER: retail_ro
+  API_PGPASSWORD: ${API_PGPASSWORD}
+  DATA_DIR: /data
+  DATA_ROOT: /data
+  RETAIL_PROJECT_ROOT: /opt/airflow/repo
+  # NEVER set RETAIL_OPS_MOCK here (docs/03 section 13)
+
+x-airflow-common: &airflow-common
+  build: {context: ., dockerfile: docker/Dockerfile.airflow}
+  image: retail-airflow:2.10.5
+  user: "${AIRFLOW_UID:-50000}:0"
+  environment: *airflow-env
+  volumes:
+    - ./:/opt/airflow/repo            # repo: dags/, scripts/, cdc_lab/, sql/, docs/evidence/ (writable)
+    - ./data:/data:ro
+    - airflow-logs:/opt/airflow/logs
+  depends_on:
+    postgres: {condition: service_healthy}
+
 services:
   postgres:
     image: postgres:16.6
@@ -62,5 +94,62 @@ services:
     cpus: 1
     mem_limit: 512m
 
+  airflow-init:
+    <<: *airflow-common
+    profiles: ["airflow"]
+    entrypoint: /bin/bash
+    command: ["-c", "chown -R ${AIRFLOW_UID:-50000}:0 /opt/airflow/logs && exec /entrypoint airflow version"]
+    environment:
+      <<: *airflow-env
+      _AIRFLOW_DB_MIGRATE: "true"
+      _AIRFLOW_WWW_USER_CREATE: "true"
+      _AIRFLOW_WWW_USER_USERNAME: ${AIRFLOW_ADMIN_USER:-admin}
+      _AIRFLOW_WWW_USER_PASSWORD: ${AIRFLOW_ADMIN_PASSWORD}
+    user: "0:0"
+    cpus: 1
+    mem_limit: 1g
+
+  airflow-webserver:
+    <<: *airflow-common
+    profiles: ["airflow"]
+    command: webserver
+    ports: ["127.0.0.1:8080:8080"]
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "http://localhost:8080/health"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 40s
+    depends_on:
+      postgres: {condition: service_healthy}
+      airflow-init: {condition: service_completed_successfully}
+    cpus: 1
+    mem_limit: 1536m
+
+  airflow-scheduler:
+    <<: *airflow-common
+    profiles: ["airflow"]
+    command: scheduler
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "http://localhost:8974/health"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 40s
+    depends_on:
+      postgres: {condition: service_healthy}
+      airflow-init: {condition: service_completed_successfully}
+    cpus: 2
+    mem_limit: 2g
+
+  # same image/env/volumes as the scheduler, for: docker compose run --rm airflow-cli airflow dags list
+  # (the acceptance scenarios run here); not started by `--profile airflow`
+  airflow-cli:
+    <<: *airflow-common
+    profiles: ["airflow-cli"]
+    cpus: 2
+    mem_limit: 2g
+
 volumes:
   pgdata:
+  airflow-logs:
