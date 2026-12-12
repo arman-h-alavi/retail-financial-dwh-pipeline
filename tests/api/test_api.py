@@ -52,6 +52,7 @@ def test_health_ok(client: TestClient) -> None:
     body = r.json()
     assert body["status"] == "ok"
     assert body["dataset"] in {"dev", "standard"}
+    assert body["db"] == "ok"
     assert "last_reconcile_success_at" in body
 
 
@@ -93,6 +94,61 @@ def test_daily_rejects_bad_limit(client: TestClient) -> None:
     assert client.get("/api/v1/kpi/daily", params={"limit": 5000}).status_code == 422
 
 
+def test_summary_rejects_inverted_date_range(client: TestClient) -> None:
+    r = client.get(
+        "/api/v1/kpi/summary",
+        params={"date_from": "2024-12-31", "date_to": "2024-01-01"},
+    )
+    assert r.status_code == 422
+    assert "date_from" in r.json()["detail"]
+
+
+def test_daily_rejects_inverted_date_range(client: TestClient) -> None:
+    r = client.get(
+        "/api/v1/kpi/daily",
+        params={"date_from": "2024-12-31", "date_to": "2024-01-01"},
+    )
+    assert r.status_code == 422
+
+
+def test_summary_rejects_unknown_channel(client: TestClient) -> None:
+    r = client.get("/api/v1/kpi/summary", params={"channel": "no-such-channel"})
+    assert r.status_code == 422
+    assert "unknown channel" in r.json()["detail"]
+
+
+def test_summary_rejects_empty_channel(client: TestClient) -> None:
+    r = client.get("/api/v1/kpi/summary", params={"channel": "   "})
+    assert r.status_code == 422
+
+
+def test_summary_date_filter_reduces_totals(client: TestClient) -> None:
+    full = client.get("/api/v1/kpi/summary").json()
+    rows = client.get("/api/v1/kpi/daily", params={"limit": 1000}).json()
+    if not rows:
+        pytest.skip("no daily rows")
+    day = min(str(r["sale_date"]) for r in rows)
+    narrowed = client.get(
+        "/api/v1/kpi/summary", params={"date_from": day, "date_to": day}
+    )
+    assert narrowed.status_code == 200
+    assert narrowed.json()["line_count"] <= full["line_count"]
+
+
+def test_summary_channel_filter_matches_daily(client: TestClient) -> None:
+    rows = client.get("/api/v1/kpi/daily", params={"limit": 1000}).json()
+    if not rows:
+        pytest.skip("no daily rows")
+    if len(rows) >= 1000:
+        pytest.skip("daily window truncated; cannot compare totals")
+    channel = rows[0]["channel"]
+    summary = client.get("/api/v1/kpi/summary", params={"channel": channel}).json()
+    expected = sum(
+        r["revenue_minor"] for r in rows if r["channel"] == channel
+    )
+    assert summary["revenue_minor"] == expected
+
+
 def test_stores_sorted_by_revenue(client: TestClient) -> None:
     r = client.get("/api/v1/kpi/stores", params={"limit": 10})
     assert r.status_code == 200
@@ -119,12 +175,25 @@ def test_recon_endpoint(client: TestClient) -> None:
     assert isinstance(r.json(), list)
 
 
-def test_dashboard_has_three_plus_charts(client: TestClient) -> None:
+def test_dashboard_is_offline_and_has_charts(client: TestClient) -> None:
     r = client.get("/dashboard")
     assert r.status_code == 200
     assert r.headers["content-type"].startswith("text/html")
-    assert r.text.count("<canvas") >= 3
-    assert "chart.js" in r.text.lower()
+    html = r.text
+    # offline: no CDN / external script / canvas dependency
+    assert "cdn." not in html.lower()
+    assert "<script" not in html.lower()
+    assert "<canvas" not in html.lower()
+    # charts are inline SVG
+    assert html.count("<svg") >= 3
+    assert "<polyline" in html or "<rect" in html
+
+
+def test_dashboard_escapes_and_renders_kpis(client: TestClient) -> None:
+    html = client.get("/dashboard").text
+    assert "KPI Dashboard" in html
+    assert "Margin %" in html
+    assert "ERROR:" not in html
 
 
 def test_api_uses_readonly_role() -> None:
