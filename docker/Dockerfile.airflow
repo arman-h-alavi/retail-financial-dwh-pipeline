@@ -1,0 +1,31 @@
+# Airflow image for the retail pipeline (spec: docs/03_orchestration_cdc.md section 12).
+# Airflow 2.10.5 / Python 3.11. The project is NOT installed into the image: the repo is mounted
+# at /opt/airflow/repo and put on PYTHONPATH, so dags/ and retail.ops always match.
+FROM apache/airflow:2.10.5-python3.11
+
+USER root
+SHELL ["/bin/bash", "-o", "pipefail", "-c"]
+# PostgreSQL 16 client tools (psql, pg_dump, pg_restore, createdb, dropdb) from the PGDG repo:
+# the base image has no 16 client, and pg_restore 17 cannot restore into a 16 server.
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends ca-certificates curl gnupg \
+ && install -d /usr/share/keyrings \
+ && curl -fsSL https://www.postgresql.org/media/keys/ACCC4CF8.asc | gpg --dearmor -o /usr/share/keyrings/pgdg.gpg \
+ && . /etc/os-release \
+ && echo "deb [signed-by=/usr/share/keyrings/pgdg.gpg] http://apt.postgresql.org/pub/repos/apt ${VERSION_CODENAME}-pgdg main" > /etc/apt/sources.list.d/pgdg.list \
+ && apt-get update \
+ && apt-get install -y --no-install-recommends postgresql-client-16 \
+ && rm -rf /var/lib/apt/lists/*
+ENV PATH=/usr/lib/postgresql/16/bin:$PATH
+# Fail the build if the client is not version 16.
+RUN pg_dump --version | grep -q " 16\." && pg_restore --version | grep -q " 16\."
+
+USER airflow
+# psycopg 3 and pytest with the team's pins, WITHOUT the Airflow constraints file
+# (httpx and ruff in requirements.txt conflict with it, so only these two are installed).
+COPY --chown=airflow:root requirements.txt /tmp/requirements.txt
+RUN grep -E '^(psycopg|pytest)' /tmp/requirements.txt | tr -d '\r' > /tmp/pins.txt \
+ && pip install --no-cache-dir -r /tmp/pins.txt \
+ && rm /tmp/pins.txt /tmp/requirements.txt
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONPATH=/opt/airflow/repo/src

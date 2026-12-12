@@ -15,6 +15,7 @@ jobs:
           --health-interval 5s --health-timeout 5s --health-retries 20
     env:
       DATASET: dev
+      DATA_DIR: data
       PGHOST: localhost
       PGPORT: "5432"
       PGUSER: retail_etl
@@ -23,10 +24,14 @@ jobs:
       API_PGPASSWORD: ci_ro_pw
     steps:
       - uses: actions/checkout@v4
+      - name: Repository hygiene (no big files, data, .env or secrets)
+        run: bash scripts/check_repo_hygiene.sh
       - uses: actions/setup-python@v5
         with: {python-version: "3.11"}
       - run: pip install -r requirements.txt && pip install -e .
       - run: ruff check src tests
+      - name: Generate the dev dataset (deterministic, not stored in Git)
+        run: python tools/generate.py retail --rows 10000 --seed 42 --out data/dev
       - name: Init databases (same script as Compose)
         env:
           PGUSER: postgres
@@ -38,3 +43,54 @@ jobs:
         run: bash docker/initdb/01_init.sh
       - run: pytest -q
       - run: docker build -f docker/Dockerfile -t retail:ci .
+  pipeline-dev:
+    # full path on the dev dataset with the team's real commands: init -> batches 1,2,3 -> reconcile
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:16.6
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: ci_admin
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      DATASET: dev
+      DATA_DIR: data
+      PGHOST: localhost
+      PGPORT: "5432"
+      PGUSER: retail_etl
+      PGPASSWORD: ci_etl_pw
+      API_PGUSER: retail_ro
+      API_PGPASSWORD: ci_ro_pw
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - run: pip install -r requirements.txt && pip install -e .
+      - run: python tools/generate.py retail --rows 10000 --seed 42 --out data/dev
+      - name: Init databases (same script as Compose)
+        env:
+          PGUSER: postgres
+          PGPASSWORD: ci_admin
+          POSTGRES_USER: postgres
+          ETL_PASSWORD: ci_etl_pw
+          RO_PASSWORD: ci_ro_pw
+          SQL_DIR: ${{ github.workspace }}/sql
+        run: bash docker/initdb/01_init.sh
+      - name: Run the pipeline (batches 1-3, reconcile, completeness check)
+        run: bash scripts/run_pipeline.sh
+
+  airflow-image:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -f docker/Dockerfile.airflow -t retail-airflow:ci .
+      - name: Image sanity (airflow 2.10.5, pg client 16, psycopg 3, project importable)
+        run: |
+          docker run --rm -v "$PWD:/opt/airflow/repo" retail-airflow:ci bash -c '
+            airflow version | grep -q "^2.10.5" &&
+            pg_dump --version | grep -q " 16\." &&
+            python -c "import psycopg, retail.common; print(psycopg.__version__)"'
