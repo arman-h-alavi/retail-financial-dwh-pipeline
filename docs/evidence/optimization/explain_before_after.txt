@@ -1,0 +1,20 @@
+# Optimization evidence — mart materialized views vs direct dwh.* query
+# Dataset: dev (10,000 generated rows, batch 1 loaded)
+# Command: EXPLAIN (ANALYZE, BUFFERS, FORMAT TEXT)
+
+## Query A — direct star-schema join (fact_sales + dim_store + dim_product + dim_date)
+Planning Time: 2.656 ms
+Execution Time: 6.831 ms
+Buffers: shared hit=62
+Rows aggregated: 3,333 fact rows -> 8 groups
+
+## Query B — pre-aggregated mart.mv_daily_sales
+Planning Time: 0.329 ms
+Execution Time: 0.473 ms
+Buffers: shared hit=8
+Rows scanned: 399 mart rows -> 8 groups
+
+## Result
+Execution time: 6.831 ms -> 0.473 ms  (~14.4x faster)
+Shared buffers: 62 -> 8  (~7.8x fewer)
+Planning time: 2.656 ms -> 0.329 ms  (~8x faster)

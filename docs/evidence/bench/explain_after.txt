@@ -1,0 +1,22 @@
+# EXPLAIN (ANALYZE, BUFFERS, TIMING) — AFTER mart
+# dataset: retail_dev | mart.mv_daily_sales = 1,197 rows
+# query: same daily aggregation served from mart.mv_daily_sales
+
+                                                         QUERY PLAN                                                         
+----------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=54.58..55.08 rows=200 width=132) (actual time=0.875..0.880 rows=60 loops=1)
+   Sort Key: sale_date
+   Sort Method: quicksort  Memory: 28kB
+   Buffers: shared hit=19
+   ->  HashAggregate  (cost=42.93..46.93 rows=200 width=132) (actual time=0.759..0.789 rows=60 loops=1)
+         Group Key: sale_date
+         Batches: 1  Memory Usage: 64kB
+         Buffers: shared hit=16
+         ->  Seq Scan on mv_daily_sales  (cost=0.00..27.97 rows=1197 width=36) (actual time=0.013..0.166 rows=1197 loops=1)
+               Buffers: shared hit=16
+ Planning:
+   Buffers: shared hit=125
+ Planning Time: 1.074 ms
+ Execution Time: 1.151 ms
+(14 rows)
+
