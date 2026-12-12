@@ -1,4 +1,0 @@
-# append these lines to .gitignore
-*.pyc
-docs/evidence/bench/.*
-k8s/20-secret.yaml

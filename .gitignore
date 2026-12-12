@@ -11,3 +11,7 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 k8s/20-secret.yaml
+# append these lines to .gitignore
+*.pyc
+docs/evidence/bench/.*
+k8s/20-secret.yaml
