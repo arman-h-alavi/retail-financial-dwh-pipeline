@@ -1,8 +1,8 @@
  Container retail-financial-dwh-pipeline-postgres-1 Running 
  Container retail-financial-dwh-pipeline-postgres-1 Waiting 
  Container retail-financial-dwh-pipeline-postgres-1 Healthy 
- Container retail-financial-dwh-pipeline-test-run-467af26d9fe9 Creating 
- Container retail-financial-dwh-pipeline-test-run-467af26d9fe9 Created 
+ Container retail-financial-dwh-pipeline-test-run-5c27393903be Creating 
+ Container retail-financial-dwh-pipeline-test-run-5c27393903be Created 
 LEVEL   | CHANNEL | BATCH | METRIC                     | RAW        | DWH        | DIFF
 --------+---------+-------+----------------------------+------------+------------+-----
 BATCH   | ONLINE  | 1     | refund_minor               | 546,490    | 546,490    | 0   

@@ -1,0 +1,80 @@
+ Container retail-financial-dwh-pipeline-postgres-1 Running 
+ Container retail-financial-dwh-pipeline-postgres-1 Waiting 
+ Container retail-financial-dwh-pipeline-postgres-1 Healthy 
+ Container retail-financial-dwh-pipeline-test-run-f055e1c77ecb Creating 
+ Container retail-financial-dwh-pipeline-test-run-f055e1c77ecb Created 
+LEVEL   | CHANNEL | BATCH | METRIC                     | RAW         | DWH         | DIFF
+--------+---------+-------+----------------------------+-------------+-------------+-----
+BATCH   | ONLINE  | 1     | refund_minor               | 546,490     | 546,490     | 0   
+BATCH   | ONLINE  | 1     | returned_cost_minor        | 375,300     | 375,300     | 0   
+BATCH   | ONLINE  | 1     | returns_count              | 67          | 67          | 0   
+BATCH   | ONLINE  | 1     | returns_units              | 119         | 119         | 0   
+BATCH   | ONLINE  | 1     | sales_after_discount_minor | 14,305,950  | 14,305,950  | 0   
+BATCH   | ONLINE  | 1     | sales_cost_minor           | 9,329,760   | 9,329,760   | 0   
+BATCH   | ONLINE  | 1     | sales_line_count           | 1,351       | 1,351       | 0   
+BATCH   | ONLINE  | 1     | sales_units                | 3,423       | 3,423       | 0   
+BATCH   | ONLINE  | 2     | refund_minor               | 546,810     | 546,810     | 0   
+BATCH   | ONLINE  | 2     | returned_cost_minor        | 369,000     | 369,000     | 0   
+BATCH   | ONLINE  | 2     | returns_count              | 88          | 88          | 0   
+BATCH   | ONLINE  | 2     | returns_units              | 147         | 147         | 0   
+BATCH   | ONLINE  | 2     | sales_after_discount_minor | 13,937,540  | 13,937,540  | 0   
+BATCH   | ONLINE  | 2     | sales_cost_minor           | 9,117,480   | 9,117,480   | 0   
+BATCH   | ONLINE  | 2     | sales_line_count           | 1,308       | 1,308       | 0   
+BATCH   | ONLINE  | 2     | sales_units                | 3,303       | 3,303       | 0   
+BATCH   | ONLINE  | 3     | refund_minor               | 627,580     | 627,580     | 0   
+BATCH   | ONLINE  | 3     | returned_cost_minor        | 403,560     | 403,560     | 0   
+BATCH   | ONLINE  | 3     | returns_count              | 92          | 92          | 0   
+BATCH   | ONLINE  | 3     | returns_units              | 160         | 160         | 0   
+BATCH   | ONLINE  | 3     | sales_after_discount_minor | 14,495,920  | 14,495,920  | 0   
+BATCH   | ONLINE  | 3     | sales_cost_minor           | 9,410,580   | 9,410,580   | 0   
+BATCH   | ONLINE  | 3     | sales_line_count           | 1,384       | 1,384       | 0   
+BATCH   | ONLINE  | 3     | sales_units                | 3,483       | 3,483       | 0   
+BATCH   | POS     | 1     | refund_minor               | 785,570     | 785,570     | 0   
+BATCH   | POS     | 1     | returned_cost_minor        | 504,720     | 504,720     | 0   
+BATCH   | POS     | 1     | returns_count              | 105         | 105         | 0   
+BATCH   | POS     | 1     | returns_units              | 192         | 192         | 0   
+BATCH   | POS     | 1     | sales_after_discount_minor | 21,207,240  | 21,207,240  | 0   
+BATCH   | POS     | 1     | sales_cost_minor           | 13,799,340  | 13,799,340  | 0   
+BATCH   | POS     | 1     | sales_line_count           | 1,982       | 1,982       | 0   
+BATCH   | POS     | 1     | sales_units                | 4,999       | 4,999       | 0   
+BATCH   | POS     | 2     | refund_minor               | 1,082,670   | 1,082,670   | 0   
+BATCH   | POS     | 2     | returned_cost_minor        | 716,940     | 716,940     | 0   
+BATCH   | POS     | 2     | returns_count              | 138         | 138         | 0   
+BATCH   | POS     | 2     | returns_units              | 243         | 243         | 0   
+BATCH   | POS     | 2     | sales_after_discount_minor | 23,231,720  | 23,231,720  | 0   
+BATCH   | POS     | 2     | sales_cost_minor           | 15,126,780  | 15,126,780  | 0   
+BATCH   | POS     | 2     | sales_line_count           | 2,025       | 2,025       | 0   
+BATCH   | POS     | 2     | sales_units                | 5,102       | 5,102       | 0   
+BATCH   | POS     | 3     | refund_minor               | 787,740     | 787,740     | 0   
+BATCH   | POS     | 3     | returned_cost_minor        | 507,420     | 507,420     | 0   
+BATCH   | POS     | 3     | returns_count              | 110         | 110         | 0   
+BATCH   | POS     | 3     | returns_units              | 183         | 183         | 0   
+BATCH   | POS     | 3     | sales_after_discount_minor | 21,709,870  | 21,709,870  | 0   
+BATCH   | POS     | 3     | sales_cost_minor           | 14,046,660  | 14,046,660  | 0   
+BATCH   | POS     | 3     | sales_line_count           | 1,950       | 1,950       | 0   
+BATCH   | POS     | 3     | sales_units                | 4,882       | 4,882       | 0   
+CHANNEL | ONLINE  | -     | refund_minor               | 1,720,880   | 1,720,880   | 0   
+CHANNEL | ONLINE  | -     | returned_cost_minor        | 1,147,860   | 1,147,860   | 0   
+CHANNEL | ONLINE  | -     | returns_count              | 247         | 247         | 0   
+CHANNEL | ONLINE  | -     | returns_units              | 426         | 426         | 0   
+CHANNEL | ONLINE  | -     | sales_after_discount_minor | 42,739,410  | 42,739,410  | 0   
+CHANNEL | ONLINE  | -     | sales_cost_minor           | 27,857,820  | 27,857,820  | 0   
+CHANNEL | ONLINE  | -     | sales_line_count           | 4,043       | 4,043       | 0   
+CHANNEL | ONLINE  | -     | sales_units                | 10,209      | 10,209      | 0   
+CHANNEL | POS     | -     | refund_minor               | 2,655,980   | 2,655,980   | 0   
+CHANNEL | POS     | -     | returned_cost_minor        | 1,729,080   | 1,729,080   | 0   
+CHANNEL | POS     | -     | returns_count              | 353         | 353         | 0   
+CHANNEL | POS     | -     | returns_units              | 618         | 618         | 0   
+CHANNEL | POS     | -     | sales_after_discount_minor | 66,148,830  | 66,148,830  | 0   
+CHANNEL | POS     | -     | sales_cost_minor           | 42,972,780  | 42,972,780  | 0   
+CHANNEL | POS     | -     | sales_line_count           | 5,957       | 5,957       | 0   
+CHANNEL | POS     | -     | sales_units                | 14,983      | 14,983      | 0   
+TOTAL   | ALL     | -     | refund_minor               | 4,376,860   | 4,376,860   | 0   
+TOTAL   | ALL     | -     | returned_cost_minor        | 2,876,940   | 2,876,940   | 0   
+TOTAL   | ALL     | -     | returns_count              | 600         | 600         | 0   
+TOTAL   | ALL     | -     | returns_units              | 1,044       | 1,044       | 0   
+TOTAL   | ALL     | -     | sales_after_discount_minor | 108,888,240 | 108,888,240 | 0   
+TOTAL   | ALL     | -     | sales_cost_minor           | 70,830,600  | 70,830,600  | 0   
+TOTAL   | ALL     | -     | sales_line_count           | 10,000      | 10,000      | 0   
+TOTAL   | ALL     | -     | sales_units                | 25,192      | 25,192      | 0   
+{"stage":"reconcile","dataset":"dev","batch_id":3,"status":"SUCCESS","checks":72,"mismatches":0,"total_abs_diff_minor":0,"total_raw_minor":187009476}
