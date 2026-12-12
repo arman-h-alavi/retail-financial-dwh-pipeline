@@ -53,7 +53,7 @@ def test_health_ok(client: TestClient) -> None:
     assert body["status"] == "ok"
     assert body["dataset"] in {"dev", "standard"}
     assert body["db"] == "ok"
-    assert "last_reconcile_success_at" in body
+    assert "last_success" in body
 
 
 def test_summary_shape(client: TestClient) -> None:

@@ -99,7 +99,7 @@ def health() -> dict[str, Any]:
         "status": "ok",
         "dataset": dataset(),
         "db": "ok" if db_ok else "down",
-        "last_reconcile_success_at": last,
+        "last_success": last,
     }
 
 

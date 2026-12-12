@@ -20,6 +20,16 @@ Run it with:
 Dev batch 1: 40 checks, 0 mismatches, total_abs_diff_minor = 0. The runner
 exits non-zero on any diff != 0, so CI fails on the first discrepancy.
 
+Standard dataset (1,000,000 sales lines), batch 3:
+
+    DATASET=standard python -m retail.recon run --batch 3
+    # status=SUCCESS, checks=72, mismatches=0, total_abs_diff_minor=0
+
+Totals: sales_line_count=1,000,000, sales_units=2,498,759,
+sales_after_discount_minor=43,330,590,850, returns_count=56,905,
+total_raw_minor=74,287,121,594. Evidence:
+`docs/evidence/recon/recon_standard_batch3.txt`.
+
 `sql/recon/02_last_success.sql` exposes `ops.v_last_success` (per stage:
 last_success_at, last_failure_at, success_runs, failed_runs); the API health
 check reads it.
@@ -41,14 +51,16 @@ falls back to a plain refresh when a view is still unpopulated.
     python -m retail.mart init
     python -m retail.mart refresh
 
-Measured (docs/evidence/optimization/explain_before_after.txt):
+Measured on the standard dataset (1,000,000 fact rows -> 1,200 mart rows),
+`docs/evidence/optimization/explain_before_after.txt`:
 
 | Plan | Exec | Buffers | Planning |
 |---|---|---|---|
-| direct star-join | 6.831 ms | 62 | 2.656 ms |
-| mart matview | 0.473 ms | 8 | 0.329 ms |
+| direct dwh.fact_sales aggregation | 1021.982 ms | 17,258 | 8.834 ms |
+| mart.mv_daily_sales | 1.713 ms | 19 | 1.122 ms |
 
-About 14.4x faster and 7.8x fewer buffers.
+About 597x faster and ~908x fewer shared buffers. (On the dev dataset the same
+comparison was 6.831 ms -> 0.473 ms, ~14.4x.)
 
 ## 3. Read-only KPI API (#23)
 
