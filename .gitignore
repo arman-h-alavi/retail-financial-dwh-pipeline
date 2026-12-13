@@ -6,10 +6,10 @@ data/*
 *.parquet
 *.dump
 __pycache__/
-*.pyc
 *.egg-info/
 .venv/
 .pytest_cache/
 .ruff_cache/
 k8s/20-secret.yaml
+*.pyc
 docs/evidence/bench/.*

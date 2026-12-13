@@ -1,7 +1,7 @@
 -include .env
 export
 DATASET ?= dev
-.PHONY: up down psql test test-docker lint run run-docker airflow-up airflow-down airflow-cli hygiene ports linux-error k8s bench
+.PHONY: up down psql test test-docker lint run run-docker airflow-up airflow-down airflow-cli hygiene ports linux-error k8s bench run-docker
 up:
 	@test -f .env || cp .env.example .env
 	docker compose up -d --wait postgres
@@ -39,3 +39,6 @@ k8s:
 	bash scripts/k8s_lab.sh
 bench:
 	bash bench/run_benchmark.sh
+
+run-docker:
+	docker compose --profile etl run --rm --build -e DATASET=$(DATASET) etl bash scripts/run_pipeline.sh
