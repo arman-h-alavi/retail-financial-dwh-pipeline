@@ -1,0 +1,16 @@
+# captured_at_utc=2026-12-13T22:12:11Z
+
+$ docker compose ps
+NAME                                       IMAGE           COMMAND                  SERVICE    CREATED          STATUS                    PORTS
+retail-financial-dwh-pipeline-postgres-1   postgres:16.6   "docker-entrypoint.s…"   postgres   14 minutes ago   Up 14 minutes (healthy)   127.0.0.1:5432->5432/tcp
+
+$ docker compose port postgres 5432
+127.0.0.1:5432
+
+$ listening sockets for 5432/8000/8080
+LISTEN 0      4096       127.0.0.1:5432      0.0.0.0:*          
+
+# expected: every line shows 127.0.0.1:<port>, never 0.0.0.0 or [::]
+
+$ python socket test to the host LAN address 172.20.171.112:5432 (must be refused)
+refused/unreachable (OK): [Errno 111] Connection refused
