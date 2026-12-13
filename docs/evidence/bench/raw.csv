@@ -1,1 +1,0 @@
-dataset,variant,rep,total_s,rows_in,rows_per_s,peak_mem_mib,avg_cpu_pct,db_size_mib,volume_mib,ingest_s,validate_s,transform_s,reconcile_s

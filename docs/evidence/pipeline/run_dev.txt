@@ -1,0 +1,142 @@
+docker compose up -d --wait postgres
+ Container retail-financial-dwh-pipeline-postgres-1 Running 
+ Container retail-financial-dwh-pipeline-postgres-1 Waiting 
+ Container retail-financial-dwh-pipeline-postgres-1 Healthy 
+docker compose --profile etl run --rm --build -T -e DATASET=dev etl bash scripts/run_pipeline.sh
+ Container retail-financial-dwh-pipeline-postgres-1 Running 
+ Image retail-financial-dwh-pipeline-etl Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 629B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 461B 0.0s done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/python:3.11.11-slim
+#3 DONE 0.0s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 113B 0.1s done
+#4 DONE 0.1s
+
+#5 [ 1/11] FROM docker.io/library/python:3.11.11-slim@sha256:081075da77b2b55c23c088251026fb69a7b2bf92471e491ff5fd75c192fd38e5
+#5 resolve docker.io/library/python:3.11.11-slim@sha256:081075da77b2b55c23c088251026fb69a7b2bf92471e491ff5fd75c192fd38e5 0.0s done
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 4.67kB 0.8s done
+#6 DONE 0.8s
+
+#7 [ 3/11] COPY requirements.txt pyproject.toml ./
+#7 CACHED
+
+#8 [ 4/11] RUN pip install --no-cache-dir -r requirements.txt
+#8 CACHED
+
+#9 [ 9/11] COPY tests ./tests
+#9 CACHED
+
+#10 [ 6/11] COPY sql ./sql
+#10 CACHED
+
+#11 [ 2/11] WORKDIR /app
+#11 CACHED
+
+#12 [ 8/11] COPY tools ./tools
+#12 CACHED
+
+#13 [ 5/11] COPY src ./src
+#13 CACHED
+
+#14 [ 7/11] COPY scripts ./scripts
+#14 CACHED
+
+#15 [10/11] COPY dags/ /app/dags/
+#15 CACHED
+
+#16 [11/11] RUN pip install --no-cache-dir -e . && useradd -m app && chown -R app /app
+#16 CACHED
+
+#17 exporting to image
+#17 exporting layers 0.0s done
+#17 exporting manifest sha256:dcadfc8945703d66af0e2accdcaf610699e2424398e13691cc3f6342c37c67bb done
+#17 exporting config sha256:27c08daebb09a3a414627695bdff2dba632b3207bd9c98fa919b9441ed3eb01b done
+#17 exporting attestation manifest sha256:d4e8040afde669f15a2d8fc84602662a9545ffdfa96b4c11a825696bfef638bc 0.0s done
+#17 exporting manifest list sha256:9542edf249b1e95f100689685d5a4ee0ae1d476a9159d69379dd05fc93d00b3f 0.0s done
+#17 naming to docker.io/library/retail-financial-dwh-pipeline-etl:latest done
+#17 unpacking to docker.io/library/retail-financial-dwh-pipeline-etl:latest 0.0s done
+#17 DONE 0.2s
+
+#18 resolving provenance for metadata file
+#18 DONE 0.0s
+ Image retail-financial-dwh-pipeline-etl Built 
+ Container retail-financial-dwh-pipeline-postgres-1 Waiting 
+ Container retail-financial-dwh-pipeline-postgres-1 Healthy 
+ Container retail-financial-dwh-pipeline-etl-run-7f44f2cc0c31 Creating 
+ Container retail-financial-dwh-pipeline-etl-run-7f44f2cc0c31 Created 
+[run_pipeline 22:29:16] waiting for the database (dataset=dev)
+[run_pipeline 22:29:17] verifying SHA-256 of /data/dev
+INFO PASS customer_changes.csv
+INFO PASS customers.csv
+INFO PASS online_batch_01.jsonl.gz
+INFO PASS online_batch_02.jsonl.gz
+INFO PASS online_batch_03.jsonl.gz
+INFO PASS pos_batch_01.csv.gz
+INFO PASS pos_batch_02.csv.gz
+INFO PASS pos_batch_03.csv.gz
+INFO PASS products.csv
+INFO PASS quality_fixture.jsonl
+INFO PASS returns_batch_01.csv.gz
+INFO PASS returns_batch_02.csv.gz
+INFO PASS returns_batch_03.csv.gz
+INFO PASS stores.csv
+INFO All files verified; manifest stats: {'primary_rows': 10000, 'customers': 2000, 'products': 200, 'orders': 4998, 'returns': 600, 'customer_changes': 500, 'batches': {'1': {'pos': 1982, 'online': 1351, 'returns': 172}, '2': {'pos': 2025, 'online': 1308, 'returns': 226}, '3': {'pos': 1950, 'online': 1384, 'returns': 202}}}
+[run_pipeline 22:29:17] init: ingest, dwh, mart, ops views
+2026-12-13 22:29:19,518 INFO retail.dwh.loader: Initialized dwh schema from /app/sql/20_dwh.sql
+2026-12-13 22:29:20,572 INFO retail.mart.refresh: mart initialized: 4 materialized views
+[run_pipeline 22:29:22] last run_id before this run: 12
+[run_pipeline 22:29:24] batch 1  ingest  OK  (2 s)
+[run_pipeline 22:29:27] batch 1  validate  OK  (3 s)
+2026-12-13 22:29:29,464 INFO retail.dwh.loader: dim_customer SCD2 sync: updated=0, inserted=0
+2026-12-13 22:29:29,935 INFO retail.dwh.loader: Loaded batch 1 into dwh: sales=3333, returns=172
+2026-12-13 22:29:30,910 INFO retail.mart.refresh: mart.mv_daily_sales not populated yet -> plain REFRESH
+2026-12-13 22:29:30,971 INFO retail.mart.refresh: mart.mv_store_performance not populated yet -> plain REFRESH
+2026-12-13 22:29:30,996 INFO retail.mart.refresh: mart.mv_product_performance not populated yet -> plain REFRESH
+2026-12-13 22:29:31,026 INFO retail.mart.refresh: mart.mv_returns_summary not populated yet -> plain REFRESH
+2026-12-13 22:29:31,043 INFO retail.mart.refresh: mart refreshed: {'mv_daily_sales': 1197, 'mv_store_performance': 9, 'mv_product_performance': 200, 'mv_returns_summary': 329}
+[run_pipeline 22:29:31] batch 1  transform  OK  (4 s)
+[run_pipeline 22:29:33] batch 1  reconcile  OK  (2 s)
+[run_pipeline 22:29:35] batch 2  ingest  OK  (2 s)
+[run_pipeline 22:29:38] batch 2  validate  OK  (3 s)
+2026-12-13 22:29:40,791 INFO retail.dwh.loader: dim_customer SCD2 sync: updated=0, inserted=0
+2026-12-13 22:29:41,297 INFO retail.dwh.loader: Loaded batch 2 into dwh: sales=3333, returns=226
+2026-12-13 22:29:42,451 INFO retail.mart.refresh: mart refreshed: {'mv_daily_sales': 1197, 'mv_store_performance': 9, 'mv_product_performance': 200, 'mv_returns_summary': 329}
+[run_pipeline 22:29:42] batch 2  transform  OK  (4 s)
+[run_pipeline 22:29:45] batch 2  reconcile  OK  (3 s)
+[run_pipeline 22:29:47] batch 3  ingest  OK  (2 s)
+[run_pipeline 22:29:50] batch 3  validate  OK  (3 s)
+2026-12-13 22:29:52,142 INFO retail.dwh.loader: dim_customer SCD2 sync: updated=0, inserted=0
+2026-12-13 22:29:52,622 INFO retail.dwh.loader: Loaded batch 3 into dwh: sales=3334, returns=202
+2026-12-13 22:29:53,723 INFO retail.mart.refresh: mart refreshed: {'mv_daily_sales': 1197, 'mv_store_performance': 9, 'mv_product_performance': 200, 'mv_returns_summary': 329}
+[run_pipeline 22:29:53] batch 3  transform  OK  (3 s)
+[run_pipeline 22:29:56] batch 3  reconcile  OK  (3 s)
+database=retail_dev  generated_at_utc=2026-12-13 22:29:57
+Batch  Stage      Status   Seconds   In    Valid  Rejected  Duplicate  Started (UTC)        Last success (UTC)   Triggered by  Message
+1      ingest     SUCCESS  1.210235  3505  3505   0         0          2026-12-13 22:29:23  2026-12-13 22:29:24  manual        -
+1      validate   SUCCESS  1.75408   3505  3505   0         0          2026-12-13 22:29:25  2026-12-13 22:29:27  manual        -
+1      transform  SUCCESS  2.642474  3505  3505   0         0          2026-12-13 22:29:28  2026-12-13 22:29:31  manual        -
+1      reconcile  SUCCESS  1.2045    -     -      -         -          2026-12-13 22:29:32  2026-12-13 22:29:33  manual        -
+2      ingest     SUCCESS  1.25594   3559  3559   0         0          2026-12-13 22:29:34  2026-12-13 22:29:35  manual        -
+2      validate   SUCCESS  2.261797  3559  3559   0         0          2026-12-13 22:29:36  2026-12-13 22:29:38  manual        -
+2      transform  SUCCESS  2.792197  3559  3559   0         0          2026-12-13 22:29:39  2026-12-13 22:29:42  manual        -
+2      reconcile  SUCCESS  1.453835  -     -      -         -          2026-12-13 22:29:43  2026-12-13 22:29:45  manual        -
+3      ingest     SUCCESS  1.262277  3536  3536   0         0          2026-12-13 22:29:46  2026-12-13 22:29:47  manual        -
+3      validate   SUCCESS  1.926692  3536  3536   0         0          2026-12-13 22:29:48  2026-12-13 22:29:50  manual        -
+3      transform  SUCCESS  2.656729  3536  3536   0         0          2026-12-13 22:29:51  2026-12-13 22:29:53  manual        -
+3      reconcile  SUCCESS  1.77317   -     -      -         -          2026-12-13 22:29:54  2026-12-13 22:29:56  manual        -
+COMPLETE: the latest attempt of all 12 stage runs of batches 1, 2, 3 is SUCCESS, each with an attempt after run_id 12
+[run_pipeline 22:29:57] DONE: dataset=dev batches=[1 2 3] in 35 s
