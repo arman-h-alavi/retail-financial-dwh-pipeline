@@ -1,0 +1,103 @@
+# captured_at_utc=2026-12-13T22:12:26Z
+
+=== 1. SYMPTOM: etl container started with PGHOST=localhost cannot reach the database
+
+$ docker compose --profile etl run --rm -T -e PGHOST=localhost etl python -c from retail.common import connect; c=connect(); print("connected as", c.execute("select current_user").fetchone()[0])
+ Container retail-financial-dwh-pipeline-postgres-1 Running 
+ Container retail-financial-dwh-pipeline-postgres-1 Waiting 
+ Container retail-financial-dwh-pipeline-postgres-1 Healthy 
+ Container retail-financial-dwh-pipeline-etl-run-4952bbe543b0 Creating 
+ Container retail-financial-dwh-pipeline-etl-run-4952bbe543b0 Created 
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "/app/src/retail/common/db.py", line 16, in connect
+    conn = psycopg.connect(
+           ^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/psycopg/connection.py", line 119, in connect
+    raise last_ex.with_traceback(None)
+psycopg.OperationalError: connection failed: connection to server at "127.0.0.1", port 5432 failed: Connection refused
+	Is the server running on that host and accepting TCP/IP connections?
+(exit 1)
+
+=== 2. DIAGNOSIS
+
+$ docker compose --profile etl run --rm -T -e PGHOST=localhost etl python -c import socket,sys; h=sys.argv[1]
+try: print(h, "->", socket.gethostbyname(h))
+except OSError as e: print(h, "-> cannot resolve:", e) localhost
+ Container retail-financial-dwh-pipeline-postgres-1 Running 
+ Container retail-financial-dwh-pipeline-postgres-1 Waiting 
+ Container retail-financial-dwh-pipeline-postgres-1 Healthy 
+ Container retail-financial-dwh-pipeline-etl-run-dbdf69052499 Creating 
+ Container retail-financial-dwh-pipeline-etl-run-dbdf69052499 Created 
+localhost -> 127.0.0.1
+(exit 0)
+
+$ docker compose --profile etl run --rm -T etl python -c import socket,sys; h=sys.argv[1]
+try: print(h, "->", socket.gethostbyname(h))
+except OSError as e: print(h, "-> cannot resolve:", e) postgres
+ Container retail-financial-dwh-pipeline-postgres-1 Running 
+ Container retail-financial-dwh-pipeline-postgres-1 Waiting 
+ Container retail-financial-dwh-pipeline-postgres-1 Healthy 
+ Container retail-financial-dwh-pipeline-etl-run-8168b283cf9e Creating 
+ Container retail-financial-dwh-pipeline-etl-run-8168b283cf9e Created 
+postgres -> 172.18.0.2
+(exit 0)
+
+$ docker compose --profile etl run --rm -T etl python -c import socket,sys; h,p=sys.argv[1],int(sys.argv[2]); s=socket.socket(); s.settimeout(3)
+try: s.connect((h,p)); print("tcp", h, p, "OPEN")
+except OSError as e: print("tcp", h, p, "FAILED:", e) localhost 5432
+ Container retail-financial-dwh-pipeline-postgres-1 Running 
+ Container retail-financial-dwh-pipeline-postgres-1 Waiting 
+ Container retail-financial-dwh-pipeline-postgres-1 Healthy 
+ Container retail-financial-dwh-pipeline-etl-run-da2947e199b9 Creating 
+ Container retail-financial-dwh-pipeline-etl-run-da2947e199b9 Created 
+tcp localhost 5432 FAILED: [Errno 111] Connection refused
+(exit 0)
+
+$ docker compose --profile etl run --rm -T etl python -c import socket,sys; h,p=sys.argv[1],int(sys.argv[2]); s=socket.socket(); s.settimeout(3)
+try: s.connect((h,p)); print("tcp", h, p, "OPEN")
+except OSError as e: print("tcp", h, p, "FAILED:", e) postgres 5432
+ Container retail-financial-dwh-pipeline-postgres-1 Running 
+ Container retail-financial-dwh-pipeline-postgres-1 Waiting 
+ Container retail-financial-dwh-pipeline-postgres-1 Healthy 
+ Container retail-financial-dwh-pipeline-etl-run-1b5965d23917 Creating 
+ Container retail-financial-dwh-pipeline-etl-run-1b5965d23917 Created 
+tcp postgres 5432 OPEN
+(exit 0)
+
+$ docker compose exec -T postgres pg_isready -h localhost -U postgres
+localhost:5432 - accepting connections
+(exit 0)
+# cause: inside a container 'localhost' is the container itself; the database is the service 'postgres'
+
+=== 3. FIX: use the Compose service name
+
+$ docker compose --profile etl run --rm -T -e PGHOST=postgres etl python -c from retail.common import connect; c=connect(); print("connected as", c.execute("select current_user").fetchone()[0])
+ Container retail-financial-dwh-pipeline-postgres-1 Running 
+ Container retail-financial-dwh-pipeline-postgres-1 Waiting 
+ Container retail-financial-dwh-pipeline-postgres-1 Healthy 
+ Container retail-financial-dwh-pipeline-etl-run-030ae23e4d79 Creating 
+ Container retail-financial-dwh-pipeline-etl-run-030ae23e4d79 Created 
+connected as retail_etl
+(exit 0)
+
+=== 4. PERMISSION ERROR: retail_ro must not write
+
+$ docker compose --profile etl run --rm -T etl python -c 
+from retail.common import connect
+c = connect(readonly=True)
+print('read ok:', c.execute('select count(*) from ops.batch').fetchone()[0], 'batches')
+c.execute('insert into ops.batch values (9, now(), now())')
+ Container retail-financial-dwh-pipeline-postgres-1 Running 
+ Container retail-financial-dwh-pipeline-postgres-1 Waiting 
+ Container retail-financial-dwh-pipeline-postgres-1 Healthy 
+ Container retail-financial-dwh-pipeline-etl-run-ffbd1e4df620 Creating 
+ Container retail-financial-dwh-pipeline-etl-run-ffbd1e4df620 Created 
+read ok: 3 batches
+Traceback (most recent call last):
+  File "<string>", line 5, in <module>
+  File "/usr/local/lib/python3.11/site-packages/psycopg/connection.py", line 251, in execute
+    raise ex.with_traceback(None)
+psycopg.errors.InsufficientPrivilege: permission denied for table batch
+(exit 1)
+# expected: psycopg.errors.InsufficientPrivilege / read-only transaction; fix = use the ETL role for writes
