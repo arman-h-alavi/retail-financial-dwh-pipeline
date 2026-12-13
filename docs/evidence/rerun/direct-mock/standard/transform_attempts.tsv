@@ -1,3 +1,0 @@
-run_id	status	triggered_by	message
-23	FAILED	direct__2025-01-21T00:00:00+00:00	MOCK stage double: Controlled failure inside the transform transaction (stage=transform, batch=2, fault=72f86bae51ca413480f3b186f3f64f58) | Command exited with code 1
-24	SUCCESS	direct__2025-01-21T00:00:00+00:00	MOCK stage double: no team code ran | Follow-up: MOCK stage double: no team code ran

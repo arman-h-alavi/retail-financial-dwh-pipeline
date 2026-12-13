@@ -1,0 +1,14 @@
+database=retail_dev  generated_at_utc=2026-12-12 17:01:47
+Batch  Stage      Status   Seconds   In    Valid  Rejected  Duplicate  Started (UTC)        Last success (UTC)   Triggered by                         Message
+1      ingest     SUCCESS  0.266419  3505  3505   0         0          2026-12-12 16:59:20  2026-12-12 16:59:21  backfill__2025-01-01T00:00:00+00:00  -
+1      validate   SUCCESS  0.631973  3505  3505   0         0          2026-12-12 16:59:22  2026-12-12 16:59:22  backfill__2025-01-01T00:00:00+00:00  -
+1      transform  SUCCESS  0.725117  3505  3505   0         0          2026-12-12 16:59:24  2026-12-12 16:59:24  backfill__2025-01-01T00:00:00+00:00  -
+1      reconcile  SUCCESS  0.272999  -     -      -         -          2026-12-12 16:59:26  2026-12-12 16:59:26  backfill__2025-01-01T00:00:00+00:00  -
+2      ingest     SUCCESS  0.246003  3559  3559   0         0          2026-12-12 16:59:30  2026-12-12 16:59:30  backfill__2025-01-21T00:00:00+00:00  -
+2      validate   SUCCESS  0.628189  3559  3559   0         0          2026-12-12 16:59:31  2026-12-12 16:59:31  backfill__2025-01-21T00:00:00+00:00  -
+2      transform  FAILED   0.550378  -     -      -         -          2026-12-12 17:00:37  -                    backfill__2025-01-21T00:00:00+00:00  Missing or invalid JSON summary on the last stdout line | Command e...
+2      reconcile  PENDING  -         -     -      -         -          -                    -                    -                                    -
+3      ingest     FAILED   0.011837  -     -      -         -          2026-12-12 17:01:44  -                    backfill__2025-02-10T00:00:00+00:00  Blocked: the previous batch has no successful DagRun in Airflow
+3      validate   PENDING  -         -     -      -         -          -                    -                    -                                    -
+3      transform  PENDING  -         -     -      -         -          -                    -                    -                                    -
+3      reconcile  PENDING  -         -     -      -         -          -                    -                    -                                    -

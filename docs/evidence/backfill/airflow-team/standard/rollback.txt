@@ -1,0 +1,2 @@
+committed_batch2_transform_rows=0
+dwh_and_mart_tables=IDENTICAL: before_failure_tables.txt and after_failure_tables.txt (10 lines, sha256 0efff8b2f5c09c56cd2af97d31ef7a9eacd7f2698a93b33bd1554ed635b56429)

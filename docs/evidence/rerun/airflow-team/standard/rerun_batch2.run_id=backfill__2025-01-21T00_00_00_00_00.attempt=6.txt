@@ -1,0 +1,25 @@
+[2026-12-12T17:26:58.915+0000] {local_task_job_runner.py:123} INFO - ::group::Pre task execution logs
+[2026-12-12T17:26:58.933+0000] {taskinstance.py:2614} INFO - Dependencies all met for dep_context=non-requeueable deps ti=<TaskInstance: retail_batch_pipeline_standard.transform backfill__2025-01-21T00:00:00+00:00 [queued]>
+[2026-12-12T17:26:58.940+0000] {taskinstance.py:2614} INFO - Dependencies all met for dep_context=requeueable deps ti=<TaskInstance: retail_batch_pipeline_standard.transform backfill__2025-01-21T00:00:00+00:00 [queued]>
+[2026-12-12T17:26:58.940+0000] {taskinstance.py:2867} INFO - Starting attempt 6 of 8
+[2026-12-12T17:26:58.950+0000] {taskinstance.py:2890} INFO - Executing <Task(BashOperator): transform> on 2025-01-21 00:00:00+00:00
+[2026-12-12T17:26:58.956+0000] {logging_mixin.py:190} WARNING - /tmp/venv-airflow/lib/python3.12/site-packages/airflow/task/task_runner/standard_task_runner.py:70 DeprecationWarning: This process (pid=71445) is multi-threaded, use of fork() may lead to deadlocks in the child.
+[2026-12-12T17:26:58.956+0000] {standard_task_runner.py:72} INFO - Started process 71451 to run task
+[2026-12-12T17:26:58.956+0000] {standard_task_runner.py:104} INFO - Running: ['airflow', 'tasks', 'run', 'retail_batch_pipeline_standard', 'transform', 'backfill__2025-01-21T00:00:00+00:00', '--job-id', '132', '--pool', 'default_pool', '--raw', '--subdir', 'DAGS_FOLDER/retail_batch_pipeline.py', '--cfg-path', '/tmp/tmp2e80248w']
+[2026-12-12T17:26:58.957+0000] {standard_task_runner.py:105} INFO - Job 132: Subtask transform
+[2026-12-12T17:26:58.996+0000] {task_command.py:467} INFO - Running <TaskInstance: retail_batch_pipeline_standard.transform backfill__2025-01-21T00:00:00+00:00 [running]> on host codespaces-37df29
+[2026-12-12T17:26:59.068+0000] {taskinstance.py:3134} INFO - Exporting env vars: AIRFLOW_CTX_DAG_OWNER='airflow' AIRFLOW_CTX_DAG_ID='retail_batch_pipeline_standard' AIRFLOW_CTX_TASK_ID='transform' AIRFLOW_CTX_EXECUTION_DATE='2025-01-21T00:00:00+00:00' AIRFLOW_CTX_TRY_NUMBER='6' AIRFLOW_CTX_DAG_RUN_ID='backfill__2025-01-21T00:00:00+00:00'
+[2026-12-12T17:26:59.069+0000] {taskinstance.py:732} INFO - ::endgroup::
+[2026-12-12T17:26:59.081+0000] {subprocess.py:78} INFO - Tmp dir root location: /tmp
+[2026-12-12T17:26:59.081+0000] {subprocess.py:88} INFO - Running command: ['/usr/bin/bash', '-c', 'set -euo pipefail\nif [[ -n "${RETAIL_PROJECT_ROOT:-}" ]]; then\n    cd -- "$RETAIL_PROJECT_ROOT"\nfi\n\nif [[ "${RETAIL_OPS_MOCK:-0}" == 1 ]]; then\n    echo "RETAIL_OPS_MOCK=1: running the stage double instead of the team command" >&2\n    exec python -m retail.ops.run_stage --stage transform --batch "$BATCH_ID" --then \'python -m retail.ops.mock_stage mart\' -- python -m retail.ops.mock_stage transform\nfi\nexec python -m retail.ops.run_stage --stage transform --batch "$BATCH_ID" --then \'python -m retail.mart refresh\' -- python -m retail.dwh load --batch "$BATCH_ID"']
+[2026-12-12T17:26:59.090+0000] {subprocess.py:99} INFO - Output:
+[2026-12-12T17:27:00.031+0000] {subprocess.py:106} INFO - 2026-12-12 17:27:00,030 INFO retail.dwh.loader: dim_customer SCD2 sync: updated=0, inserted=0
+[2026-12-12T17:27:48.594+0000] {subprocess.py:106} INFO - 2026-12-12 17:27:48,593 INFO retail.dwh.loader: Loaded batch 2 into dwh: sales=333333, returns=20111
+[2026-12-12T17:27:48.596+0000] {subprocess.py:106} INFO - {"stage":"transform","dataset":"standard","batch_id":2,"status":"SUCCESS","rows_in":353444,"rows_valid":353444,"rows_rejected":0,"rows_duplicate":0}
+[2026-12-12T17:27:50.186+0000] {subprocess.py:106} INFO - 2026-12-12 17:27:50,186 INFO retail.mart.refresh: mart refreshed: {'mv_daily_sales': 1200, 'mv_store_performance': 9, 'mv_product_performance': 5000, 'mv_returns_summary': 472}
+[2026-12-12T17:27:50.189+0000] {subprocess.py:106} INFO - {"stage":"mart_refresh","dataset":"standard","batch_id":0,"status":"SUCCESS","views":4,"rows":{"mv_daily_sales":1200,"mv_store_performance":9,"mv_product_performance":5000,"mv_returns_summary":472},"duration_s":1.417}
+[2026-12-12T17:27:50.245+0000] {subprocess.py:110} INFO - Command exited with return code 0
+[2026-12-12T17:27:50.260+0000] {taskinstance.py:341} INFO - ::group::Post task execution logs
+[2026-12-12T17:27:50.260+0000] {taskinstance.py:353} INFO - Marking task as SUCCESS. dag_id=retail_batch_pipeline_standard, task_id=transform, run_id=backfill__2025-01-21T00:00:00+00:00, execution_date=20250121T000000, start_date=20261212T172658, end_date=20261212T172750
+[2026-12-12T17:27:50.330+0000] {local_task_job_runner.py:266} INFO - Task exited with return code 0
+[2026-12-12T17:27:50.331+0000] {local_task_job_runner.py:245} INFO - ::endgroup::

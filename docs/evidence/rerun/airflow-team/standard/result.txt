@@ -1,0 +1,15 @@
+result=PASSED
+scenario=rerun
+engine=airflow
+mode=team
+dataset=standard
+database=retail_standard
+started_at_utc=2026-12-12T17:25:54Z
+platform=Linux
+python=3.12.3
+psql=psql (PostgreSQL) 16.16 (Ubuntu 16.16-1.pgdg24.04+1)
+server_version=16.6 (Debian 16.6-1.pgdg120+1)
+airflow_version=2.10.5
+backfill_environment=AIRFLOW__SCHEDULER__SCHEDULE_AFTER_TASK_EXECUTION=False
+batch2.diff=IDENTICAL: before_batch2.txt and after_batch2.txt (28 lines, sha256 06afdab81a31551d11a1ae89da9ba7e9f9b37b2eb14f8b0ee3d6df5504432e03)
+finished_at_utc=2026-12-12T17:28:08Z

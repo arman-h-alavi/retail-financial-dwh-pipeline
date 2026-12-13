@@ -1,0 +1,14 @@
+database=retail_standard  generated_at_utc=2026-12-12 17:29:17
+Batch  Stage      Status   Seconds     In      Valid   Rejected  Duplicate  Started (UTC)        Last success (UTC)   Triggered by                         Message
+1      ingest     SUCCESS  3.970093    350134  350134  0         0          2026-12-12 17:12:22  2026-12-12 17:12:26  backfill__2025-01-01T00:00:00+00:00  -
+1      validate   SUCCESS  44.299243   350134  350134  0         0          2026-12-12 17:12:27  2026-12-12 17:13:11  backfill__2025-01-01T00:00:00+00:00  -
+1      transform  SUCCESS  41.026197   350134  350134  0         0          2026-12-12 17:13:12  2026-12-12 17:13:53  backfill__2025-01-01T00:00:00+00:00  -
+1      reconcile  SUCCESS  10.0395     -       -       -         -          2026-12-12 17:13:54  2026-12-12 17:14:04  backfill__2025-01-01T00:00:00+00:00  -
+2      ingest     FAILED   0.185491    -       -       -         -          2026-12-12 17:29:15  2026-12-12 17:26:04  backfill__2025-01-21T00:00:00+00:00  Missing or invalid JSON summary on the last stdout line | Command e...
+2      validate   SUCCESS  51.675337   353444  353444  0         0          2026-12-12 17:26:06  2026-12-12 17:26:57  backfill__2025-01-21T00:00:00+00:00  -
+2      transform  SUCCESS  50.982154   353444  353444  0         0          2026-12-12 17:26:59  2026-12-12 17:27:50  backfill__2025-01-21T00:00:00+00:00  -
+2      reconcile  SUCCESS  12.361414   -       -       -         -          2026-12-12 17:27:51  2026-12-12 17:28:03  backfill__2025-01-21T00:00:00+00:00  -
+3      ingest     SUCCESS  4.572282    353327  353327  0         0          2026-12-12 17:22:37  2026-12-12 17:22:42  backfill__2025-02-10T00:00:00+00:00  -
+3      validate   SUCCESS  69.225555   353327  353327  0         0          2026-12-12 17:22:42  2026-12-12 17:23:51  backfill__2025-02-10T00:00:00+00:00  -
+3      transform  SUCCESS  102.264475  353327  353327  0         0          2026-12-12 17:23:52  2026-12-12 17:25:34  backfill__2025-02-10T00:00:00+00:00  -
+3      reconcile  SUCCESS  15.864161   -       -       -         -          2026-12-12 17:25:36  2026-12-12 17:25:51  backfill__2025-02-10T00:00:00+00:00  -

@@ -1,0 +1,151 @@
+$ AIRFLOW__SCHEDULER__SCHEDULE_AFTER_TASK_EXECUTION=False python -m airflow dags backfill retail_batch_pipeline_dev -S /workspaces/retail-financial-dwh-pipeline/dags/retail_batch_pipeline.py --start-date 2025-01-21T00:00:00+00:00 --end-date 2025-01-21T00:00:00+00:00 --reset-dagruns --yes
+/tmp/venv-airflow/lib/python3.12/site-packages/airflow/cli/commands/dag_command.py:48 UserWarning: Could not import graphviz. Rendering graph to the graphical format will not be possible.
+[2026-12-12T16:59:29.583+0000] {dagbag.py:588} INFO - Filling up the DagBag from /workspaces/retail-financial-dwh-pipeline/dags/retail_batch_pipeline.py
+[2026-12-12T16:59:29.636+0000] {executor_loader.py:258} INFO - Loaded executor: LocalExecutor
+[2026-12-12T16:59:29.806+0000] {base_executor.py:169} INFO - Adding to queue: ['airflow', 'tasks', 'run', 'retail_batch_pipeline_dev', 'ingest', 'backfill__2025-01-21T00:00:00+00:00', '--depends-on-past', 'ignore', '--local', '--pool', 'default_pool', '--subdir', 'DAGS_FOLDER/retail_batch_pipeline.py', '--cfg-path', '/tmp/tmpnpo5uvuq']
+[2026-12-12T16:59:29.825+0000] {local_executor.py:93} INFO - QueuedLocalWorker running ['airflow', 'tasks', 'run', 'retail_batch_pipeline_dev', 'ingest', 'backfill__2025-01-21T00:00:00+00:00', '--depends-on-past', 'ignore', '--local', '--pool', 'default_pool', '--subdir', 'DAGS_FOLDER/retail_batch_pipeline.py', '--cfg-path', '/tmp/tmpnpo5uvuq']
+/tmp/venv-airflow/lib/python3.12/site-packages/airflow/executors/local_executor.py:117 DeprecationWarning: This process (pid=60371) is multi-threaded, use of fork() may lead to deadlocks in the child.
+[2026-12-12T16:59:29.839+0000] {backfill_job_runner.py:464} INFO - [backfill progress] | finished run 0 of 1 | tasks waiting: 3 | succeeded: 0 | running: 1 | failed: 0 | skipped: 0 | deadlocked: 0 | not ready: 3
+[2026-12-12T16:59:29.860+0000] {dagbag.py:588} INFO - Filling up the DagBag from /workspaces/retail-financial-dwh-pipeline/dags/retail_batch_pipeline.py
+[2026-12-12T16:59:29.886+0000] {task_command.py:467} INFO - Running <TaskInstance: retail_batch_pipeline_dev.ingest backfill__2025-01-21T00:00:00+00:00 [queued]> on host codespaces-37df29
+[2026-12-12T16:59:30.858+0000] {base_executor.py:169} INFO - Adding to queue: ['airflow', 'tasks', 'run', 'retail_batch_pipeline_dev', 'validate', 'backfill__2025-01-21T00:00:00+00:00', '--depends-on-past', 'ignore', '--local', '--pool', 'default_pool', '--subdir', 'DAGS_FOLDER/retail_batch_pipeline.py', '--cfg-path', '/tmp/tmpvc8ji1nq']
+[2026-12-12T16:59:30.870+0000] {local_executor.py:93} INFO - QueuedLocalWorker running ['airflow', 'tasks', 'run', 'retail_batch_pipeline_dev', 'validate', 'backfill__2025-01-21T00:00:00+00:00', '--depends-on-past', 'ignore', '--local', '--pool', 'default_pool', '--subdir', 'DAGS_FOLDER/retail_batch_pipeline.py', '--cfg-path', '/tmp/tmpvc8ji1nq']
+/tmp/venv-airflow/lib/python3.12/site-packages/airflow/executors/local_executor.py:117 DeprecationWarning: This process (pid=60373) is multi-threaded, use of fork() may lead to deadlocks in the child.
+[2026-12-12T16:59:30.882+0000] {backfill_job_runner.py:464} INFO - [backfill progress] | finished run 0 of 1 | tasks waiting: 2 | succeeded: 1 | running: 1 | failed: 0 | skipped: 0 | deadlocked: 0 | not ready: 2
+[2026-12-12T16:59:30.906+0000] {dagbag.py:588} INFO - Filling up the DagBag from /workspaces/retail-financial-dwh-pipeline/dags/retail_batch_pipeline.py
+[2026-12-12T16:59:30.933+0000] {task_command.py:467} INFO - Running <TaskInstance: retail_batch_pipeline_dev.validate backfill__2025-01-21T00:00:00+00:00 [queued]> on host codespaces-37df29
+[2026-12-12T16:59:31.926+0000] {backfill_job_runner.py:464} INFO - [backfill progress] | finished run 0 of 1 | tasks waiting: 2 | succeeded: 1 | running: 1 | failed: 0 | skipped: 0 | deadlocked: 0 | not ready: 2
+[2026-12-12T16:59:32.942+0000] {base_executor.py:169} INFO - Adding to queue: ['airflow', 'tasks', 'run', 'retail_batch_pipeline_dev', 'transform', 'backfill__2025-01-21T00:00:00+00:00', '--depends-on-past', 'ignore', '--local', '--pool', 'default_pool', '--subdir', 'DAGS_FOLDER/retail_batch_pipeline.py', '--cfg-path', '/tmp/tmpwoi7q1wf']
+[2026-12-12T16:59:32.948+0000] {local_executor.py:93} INFO - QueuedLocalWorker running ['airflow', 'tasks', 'run', 'retail_batch_pipeline_dev', 'transform', 'backfill__2025-01-21T00:00:00+00:00', '--depends-on-past', 'ignore', '--local', '--pool', 'default_pool', '--subdir', 'DAGS_FOLDER/retail_batch_pipeline.py', '--cfg-path', '/tmp/tmpwoi7q1wf']
+[2026-12-12T16:59:32.950+0000] {backfill_job_runner.py:303} WARNING - TaskInstanceKey(dag_id='retail_batch_pipeline_dev', task_id='validate', run_id='backfill__2025-01-21T00:00:00+00:00', try_number=2, map_index=-1) state success not in running=dict_values([<TaskInstance: retail_batch_pipeline_dev.validate backfill__2025-01-21T00:00:00+00:00 [queued]>, <TaskInstance: retail_batch_pipeline_dev.transform backfill__2025-01-21T00:00:00+00:00 [queued]>])
+/tmp/venv-airflow/lib/python3.12/site-packages/airflow/executors/local_executor.py:117 DeprecationWarning: This process (pid=60378) is multi-threaded, use of fork() may lead to deadlocks in the child.
+[2026-12-12T16:59:32.958+0000] {backfill_job_runner.py:464} INFO - [backfill progress] | finished run 0 of 1 | tasks waiting: 1 | succeeded: 2 | running: 1 | failed: 0 | skipped: 0 | deadlocked: 0 | not ready: 1
+[2026-12-12T16:59:32.985+0000] {dagbag.py:588} INFO - Filling up the DagBag from /workspaces/retail-financial-dwh-pipeline/dags/retail_batch_pipeline.py
+[2026-12-12T16:59:33.012+0000] {task_command.py:467} INFO - Running <TaskInstance: retail_batch_pipeline_dev.transform backfill__2025-01-21T00:00:00+00:00 [queued]> on host codespaces-37df29
+[2026-12-12T16:59:33.970+0000] {backfill_job_runner.py:214} WARNING - Task instance <TaskInstance: retail_batch_pipeline_dev.transform backfill__2025-01-21T00:00:00+00:00 [up_for_retry]> is up for retry
+[2026-12-12T16:59:33.979+0000] {backfill_job_runner.py:464} INFO - [backfill progress] | finished run 0 of 1 | tasks waiting: 2 | succeeded: 2 | running: 0 | failed: 0 | skipped: 0 | deadlocked: 0 | not ready: 1
+[2026-12-12T16:59:35.003+0000] {backfill_job_runner.py:303} WARNING - TaskInstanceKey(dag_id='retail_batch_pipeline_dev', task_id='transform', run_id='backfill__2025-01-21T00:00:00+00:00', try_number=2, map_index=-1) state success not in running=dict_values([])
+[2026-12-12T16:59:35.012+0000] {backfill_job_runner.py:464} INFO - [backfill progress] | finished run 0 of 1 | tasks waiting: 2 | succeeded: 2 | running: 0 | failed: 0 | skipped: 0 | deadlocked: 0 | not ready: 1
+[2026-12-12T16:59:36.038+0000] {backfill_job_runner.py:464} INFO - [backfill progress] | finished run 0 of 1 | tasks waiting: 2 | succeeded: 2 | running: 0 | failed: 0 | skipped: 0 | deadlocked: 0 | not ready: 1
+[2026-12-12T16:59:37.063+0000] {backfill_job_runner.py:464} INFO - [backfill progress] | finished run 0 of 1 | tasks waiting: 2 | succeeded: 2 | running: 0 | failed: 0 | skipped: 0 | deadlocked: 0 | not ready: 1
+[2026-12-12T16:59:38.089+0000] {backfill_job_runner.py:464} INFO - [backfill progress] | finished run 0 of 1 | tasks waiting: 2 | succeeded: 2 | running: 0 | failed: 0 | skipped: 0 | deadlocked: 0 | not ready: 1
+[2026-12-12T16:59:39.114+0000] {backfill_job_runner.py:464} INFO - [backfill progress] | finished run 0 of 1 | tasks waiting: 2 | succeeded: 2 | running: 0 | failed: 0 | skipped: 0 | deadlocked: 0 | not ready: 1
+[2026-12-12T16:59:40.143+0000] {backfill_job_runner.py:464} INFO - [backfill progress] | finished run 0 of 1 | tasks waiting: 2 | succeeded: 2 | running: 0 | failed: 0 | skipped: 0 | deadlocked: 0 | not ready: 1
+[2026-12-12T16:59:41.169+0000] {backfill_job_runner.py:464} INFO - [backfill progress] | finished run 0 of 1 | tasks waiting: 2 | succeeded: 2 | running: 0 | failed: 0 | skipped: 0 | deadlocked: 0 | not ready: 1
+[2026-12-12T16:59:42.194+0000] {backfill_job_runner.py:464} INFO - [backfill progress] | finished run 0 of 1 | tasks waiting: 2 | succeeded: 2 | running: 0 | failed: 0 | skipped: 0 | deadlocked: 0 | not ready: 1
+[2026-12-12T16:59:43.219+0000] {backfill_job_runner.py:464} INFO - [backfill progress] | finished run 0 of 1 | tasks waiting: 2 | succeeded: 2 | running: 0 | failed: 0 | skipped: 0 | deadlocked: 0 | not ready: 1
+[2026-12-12T16:59:44.246+0000] {backfill_job_runner.py:464} INFO - [backfill progress] | finished run 0 of 1 | tasks waiting: 2 | succeeded: 2 | running: 0 | failed: 0 | skipped: 0 | deadlocked: 0 | not ready: 1
+[2026-12-12T16:59:45.275+0000] {backfill_job_runner.py:464} INFO - [backfill progress] | finished run 0 of 1 | tasks waiting: 2 | succeeded: 2 | running: 0 | failed: 0 | skipped: 0 | deadlocked: 0 | not ready: 1
+[2026-12-12T16:59:46.300+0000] {backfill_job_runner.py:464} INFO - [backfill progress] | finished run 0 of 1 | tasks waiting: 2 | succeeded: 2 | running: 0 | failed: 0 | skipped: 0 | deadlocked: 0 | not ready: 1
+[2026-12-12T16:59:47.325+0000] {backfill_job_runner.py:464} INFO - [backfill progress] | finished run 0 of 1 | tasks waiting: 2 | succeeded: 2 | running: 0 | failed: 0 | skipped: 0 | deadlocked: 0 | not ready: 1
+[2026-12-12T16:59:48.351+0000] {backfill_job_runner.py:464} INFO - [backfill progress] | finished run 0 of 1 | tasks waiting: 2 | succeeded: 2 | running: 0 | failed: 0 | skipped: 0 | deadlocked: 0 | not ready: 1
+[2026-12-12T16:59:49.376+0000] {backfill_job_runner.py:464} INFO - [backfill progress] | finished run 0 of 1 | tasks waiting: 2 | succeeded: 2 | running: 0 | failed: 0 | skipped: 0 | deadlocked: 0 | not ready: 1
+[2026-12-12T16:59:50.495+0000] {backfill_job_runner.py:464} INFO - [backfill progress] | finished run 0 of 1 | tasks waiting: 2 | succeeded: 2 | running: 0 | failed: 0 | skipped: 0 | deadlocked: 0 | not ready: 1
+[2026-12-12T16:59:51.521+0000] {backfill_job_runner.py:464} INFO - [backfill progress] | finished run 0 of 1 | tasks waiting: 2 | succeeded: 2 | running: 0 | failed: 0 | skipped: 0 | deadlocked: 0 | not ready: 1
+[2026-12-12T16:59:52.547+0000] {backfill_job_runner.py:464} INFO - [backfill progress] | finished run 0 of 1 | tasks waiting: 2 | succeeded: 2 | running: 0 | failed: 0 | skipped: 0 | deadlocked: 0 | not ready: 1
+[2026-12-12T16:59:53.573+0000] {backfill_job_runner.py:464} INFO - [backfill progress] | finished run 0 of 1 | tasks waiting: 2 | succeeded: 2 | running: 0 | failed: 0 | skipped: 0 | deadlocked: 0 | not ready: 1
+[2026-12-12T16:59:54.601+0000] {backfill_job_runner.py:464} INFO - [backfill progress] | finished run 0 of 1 | tasks waiting: 2 | succeeded: 2 | running: 0 | failed: 0 | skipped: 0 | deadlocked: 0 | not ready: 1
+[2026-12-12T16:59:55.642+0000] {backfill_job_runner.py:464} INFO - [backfill progress] | finished run 0 of 1 | tasks waiting: 2 | succeeded: 2 | running: 0 | failed: 0 | skipped: 0 | deadlocked: 0 | not ready: 1
+[2026-12-12T16:59:56.668+0000] {backfill_job_runner.py:464} INFO - [backfill progress] | finished run 0 of 1 | tasks waiting: 2 | succeeded: 2 | running: 0 | failed: 0 | skipped: 0 | deadlocked: 0 | not ready: 1
+[2026-12-12T16:59:57.693+0000] {backfill_job_runner.py:464} INFO - [backfill progress] | finished run 0 of 1 | tasks waiting: 2 | succeeded: 2 | running: 0 | failed: 0 | skipped: 0 | deadlocked: 0 | not ready: 1
+[2026-12-12T16:59:58.718+0000] {backfill_job_runner.py:464} INFO - [backfill progress] | finished run 0 of 1 | tasks waiting: 2 | succeeded: 2 | running: 0 | failed: 0 | skipped: 0 | deadlocked: 0 | not ready: 1
+[2026-12-12T16:59:59.744+0000] {backfill_job_runner.py:464} INFO - [backfill progress] | finished run 0 of 1 | tasks waiting: 2 | succeeded: 2 | running: 0 | failed: 0 | skipped: 0 | deadlocked: 0 | not ready: 1
+[2026-12-12T17:00:00.774+0000] {backfill_job_runner.py:464} INFO - [backfill progress] | finished run 0 of 1 | tasks waiting: 2 | succeeded: 2 | running: 0 | failed: 0 | skipped: 0 | deadlocked: 0 | not ready: 1
+[2026-12-12T17:00:01.802+0000] {backfill_job_runner.py:464} INFO - [backfill progress] | finished run 0 of 1 | tasks waiting: 2 | succeeded: 2 | running: 0 | failed: 0 | skipped: 0 | deadlocked: 0 | not ready: 1
+[2026-12-12T17:00:02.827+0000] {backfill_job_runner.py:464} INFO - [backfill progress] | finished run 0 of 1 | tasks waiting: 2 | succeeded: 2 | running: 0 | failed: 0 | skipped: 0 | deadlocked: 0 | not ready: 1
+[2026-12-12T17:00:03.853+0000] {backfill_job_runner.py:464} INFO - [backfill progress] | finished run 0 of 1 | tasks waiting: 2 | succeeded: 2 | running: 0 | failed: 0 | skipped: 0 | deadlocked: 0 | not ready: 1
+[2026-12-12T17:00:04.869+0000] {base_executor.py:169} INFO - Adding to queue: ['airflow', 'tasks', 'run', 'retail_batch_pipeline_dev', 'transform', 'backfill__2025-01-21T00:00:00+00:00', '--depends-on-past', 'ignore', '--local', '--pool', 'default_pool', '--subdir', 'DAGS_FOLDER/retail_batch_pipeline.py', '--cfg-path', '/tmp/tmpuma_3zhb']
+[2026-12-12T17:00:04.876+0000] {local_executor.py:93} INFO - QueuedLocalWorker running ['airflow', 'tasks', 'run', 'retail_batch_pipeline_dev', 'transform', 'backfill__2025-01-21T00:00:00+00:00', '--depends-on-past', 'ignore', '--local', '--pool', 'default_pool', '--subdir', 'DAGS_FOLDER/retail_batch_pipeline.py', '--cfg-path', '/tmp/tmpuma_3zhb']
+/tmp/venv-airflow/lib/python3.12/site-packages/airflow/executors/local_executor.py:117 DeprecationWarning: This process (pid=60381) is multi-threaded, use of fork() may lead to deadlocks in the child.
+[2026-12-12T17:00:04.884+0000] {backfill_job_runner.py:464} INFO - [backfill progress] | finished run 0 of 1 | tasks waiting: 1 | succeeded: 2 | running: 1 | failed: 0 | skipped: 0 | deadlocked: 0 | not ready: 1
+[2026-12-12T17:00:04.910+0000] {dagbag.py:588} INFO - Filling up the DagBag from /workspaces/retail-financial-dwh-pipeline/dags/retail_batch_pipeline.py
+[2026-12-12T17:00:04.936+0000] {task_command.py:467} INFO - Running <TaskInstance: retail_batch_pipeline_dev.transform backfill__2025-01-21T00:00:00+00:00 [queued]> on host codespaces-37df29
+[2026-12-12T17:00:05.908+0000] {backfill_job_runner.py:464} INFO - [backfill progress] | finished run 0 of 1 | tasks waiting: 1 | succeeded: 2 | running: 1 | failed: 0 | skipped: 0 | deadlocked: 0 | not ready: 1
+[2026-12-12T17:00:06.918+0000] {backfill_job_runner.py:303} WARNING - TaskInstanceKey(dag_id='retail_batch_pipeline_dev', task_id='transform', run_id='backfill__2025-01-21T00:00:00+00:00', try_number=3, map_index=-1) state success not in running=dict_values([<TaskInstance: retail_batch_pipeline_dev.transform backfill__2025-01-21T00:00:00+00:00 [queued]>])
+[2026-12-12T17:00:06.920+0000] {backfill_job_runner.py:214} WARNING - Task instance <TaskInstance: retail_batch_pipeline_dev.transform backfill__2025-01-21T00:00:00+00:00 [up_for_retry]> is up for retry
+[2026-12-12T17:00:06.929+0000] {backfill_job_runner.py:464} INFO - [backfill progress] | finished run 0 of 1 | tasks waiting: 2 | succeeded: 2 | running: 0 | failed: 0 | skipped: 0 | deadlocked: 0 | not ready: 1
+[2026-12-12T17:00:07.955+0000] {backfill_job_runner.py:464} INFO - [backfill progress] | finished run 0 of 1 | tasks waiting: 2 | succeeded: 2 | running: 0 | failed: 0 | skipped: 0 | deadlocked: 0 | not ready: 1
+[2026-12-12T17:00:08.982+0000] {backfill_job_runner.py:464} INFO - [backfill progress] | finished run 0 of 1 | tasks waiting: 2 | succeeded: 2 | running: 0 | failed: 0 | skipped: 0 | deadlocked: 0 | not ready: 1
+[2026-12-12T17:00:10.012+0000] {backfill_job_runner.py:464} INFO - [backfill progress] | finished run 0 of 1 | tasks waiting: 2 | succeeded: 2 | running: 0 | failed: 0 | skipped: 0 | deadlocked: 0 | not ready: 1
+[2026-12-12T17:00:11.043+0000] {backfill_job_runner.py:464} INFO - [backfill progress] | finished run 0 of 1 | tasks waiting: 2 | succeeded: 2 | running: 0 | failed: 0 | skipped: 0 | deadlocked: 0 | not ready: 1
+[2026-12-12T17:00:12.068+0000] {backfill_job_runner.py:464} INFO - [backfill progress] | finished run 0 of 1 | tasks waiting: 2 | succeeded: 2 | running: 0 | failed: 0 | skipped: 0 | deadlocked: 0 | not ready: 1
+[2026-12-12T17:00:13.093+0000] {backfill_job_runner.py:464} INFO - [backfill progress] | finished run 0 of 1 | tasks waiting: 2 | succeeded: 2 | running: 0 | failed: 0 | skipped: 0 | deadlocked: 0 | not ready: 1
+[2026-12-12T17:00:14.119+0000] {backfill_job_runner.py:464} INFO - [backfill progress] | finished run 0 of 1 | tasks waiting: 2 | succeeded: 2 | running: 0 | failed: 0 | skipped: 0 | deadlocked: 0 | not ready: 1
+[2026-12-12T17:00:15.144+0000] {backfill_job_runner.py:464} INFO - [backfill progress] | finished run 0 of 1 | tasks waiting: 2 | succeeded: 2 | running: 0 | failed: 0 | skipped: 0 | deadlocked: 0 | not ready: 1
+[2026-12-12T17:00:16.174+0000] {backfill_job_runner.py:464} INFO - [backfill progress] | finished run 0 of 1 | tasks waiting: 2 | succeeded: 2 | running: 0 | failed: 0 | skipped: 0 | deadlocked: 0 | not ready: 1
+[2026-12-12T17:00:17.199+0000] {backfill_job_runner.py:464} INFO - [backfill progress] | finished run 0 of 1 | tasks waiting: 2 | succeeded: 2 | running: 0 | failed: 0 | skipped: 0 | deadlocked: 0 | not ready: 1
+[2026-12-12T17:00:18.223+0000] {backfill_job_runner.py:464} INFO - [backfill progress] | finished run 0 of 1 | tasks waiting: 2 | succeeded: 2 | running: 0 | failed: 0 | skipped: 0 | deadlocked: 0 | not ready: 1
+[2026-12-12T17:00:19.248+0000] {backfill_job_runner.py:464} INFO - [backfill progress] | finished run 0 of 1 | tasks waiting: 2 | succeeded: 2 | running: 0 | failed: 0 | skipped: 0 | deadlocked: 0 | not ready: 1
+[2026-12-12T17:00:20.274+0000] {backfill_job_runner.py:464} INFO - [backfill progress] | finished run 0 of 1 | tasks waiting: 2 | succeeded: 2 | running: 0 | failed: 0 | skipped: 0 | deadlocked: 0 | not ready: 1
+[2026-12-12T17:00:21.304+0000] {backfill_job_runner.py:464} INFO - [backfill progress] | finished run 0 of 1 | tasks waiting: 2 | succeeded: 2 | running: 0 | failed: 0 | skipped: 0 | deadlocked: 0 | not ready: 1
+[2026-12-12T17:00:22.329+0000] {backfill_job_runner.py:464} INFO - [backfill progress] | finished run 0 of 1 | tasks waiting: 2 | succeeded: 2 | running: 0 | failed: 0 | skipped: 0 | deadlocked: 0 | not ready: 1
+[2026-12-12T17:00:23.361+0000] {backfill_job_runner.py:464} INFO - [backfill progress] | finished run 0 of 1 | tasks waiting: 2 | succeeded: 2 | running: 0 | failed: 0 | skipped: 0 | deadlocked: 0 | not ready: 1
+[2026-12-12T17:00:24.387+0000] {backfill_job_runner.py:464} INFO - [backfill progress] | finished run 0 of 1 | tasks waiting: 2 | succeeded: 2 | running: 0 | failed: 0 | skipped: 0 | deadlocked: 0 | not ready: 1
+[2026-12-12T17:00:25.412+0000] {backfill_job_runner.py:464} INFO - [backfill progress] | finished run 0 of 1 | tasks waiting: 2 | succeeded: 2 | running: 0 | failed: 0 | skipped: 0 | deadlocked: 0 | not ready: 1
+[2026-12-12T17:00:26.445+0000] {backfill_job_runner.py:464} INFO - [backfill progress] | finished run 0 of 1 | tasks waiting: 2 | succeeded: 2 | running: 0 | failed: 0 | skipped: 0 | deadlocked: 0 | not ready: 1
+[2026-12-12T17:00:27.470+0000] {backfill_job_runner.py:464} INFO - [backfill progress] | finished run 0 of 1 | tasks waiting: 2 | succeeded: 2 | running: 0 | failed: 0 | skipped: 0 | deadlocked: 0 | not ready: 1
+[2026-12-12T17:00:28.496+0000] {backfill_job_runner.py:464} INFO - [backfill progress] | finished run 0 of 1 | tasks waiting: 2 | succeeded: 2 | running: 0 | failed: 0 | skipped: 0 | deadlocked: 0 | not ready: 1
+[2026-12-12T17:00:29.522+0000] {backfill_job_runner.py:464} INFO - [backfill progress] | finished run 0 of 1 | tasks waiting: 2 | succeeded: 2 | running: 0 | failed: 0 | skipped: 0 | deadlocked: 0 | not ready: 1
+[2026-12-12T17:00:30.548+0000] {backfill_job_runner.py:464} INFO - [backfill progress] | finished run 0 of 1 | tasks waiting: 2 | succeeded: 2 | running: 0 | failed: 0 | skipped: 0 | deadlocked: 0 | not ready: 1
+[2026-12-12T17:00:31.578+0000] {backfill_job_runner.py:464} INFO - [backfill progress] | finished run 0 of 1 | tasks waiting: 2 | succeeded: 2 | running: 0 | failed: 0 | skipped: 0 | deadlocked: 0 | not ready: 1
+[2026-12-12T17:00:32.603+0000] {backfill_job_runner.py:464} INFO - [backfill progress] | finished run 0 of 1 | tasks waiting: 2 | succeeded: 2 | running: 0 | failed: 0 | skipped: 0 | deadlocked: 0 | not ready: 1
+[2026-12-12T17:00:33.634+0000] {backfill_job_runner.py:464} INFO - [backfill progress] | finished run 0 of 1 | tasks waiting: 2 | succeeded: 2 | running: 0 | failed: 0 | skipped: 0 | deadlocked: 0 | not ready: 1
+[2026-12-12T17:00:34.660+0000] {backfill_job_runner.py:464} INFO - [backfill progress] | finished run 0 of 1 | tasks waiting: 2 | succeeded: 2 | running: 0 | failed: 0 | skipped: 0 | deadlocked: 0 | not ready: 1
+[2026-12-12T17:00:35.685+0000] {backfill_job_runner.py:464} INFO - [backfill progress] | finished run 0 of 1 | tasks waiting: 2 | succeeded: 2 | running: 0 | failed: 0 | skipped: 0 | deadlocked: 0 | not ready: 1
+[2026-12-12T17:00:36.705+0000] {base_executor.py:169} INFO - Adding to queue: ['airflow', 'tasks', 'run', 'retail_batch_pipeline_dev', 'transform', 'backfill__2025-01-21T00:00:00+00:00', '--depends-on-past', 'ignore', '--local', '--pool', 'default_pool', '--subdir', 'DAGS_FOLDER/retail_batch_pipeline.py', '--cfg-path', '/tmp/tmp31qzsyad']
+[2026-12-12T17:00:36.715+0000] {local_executor.py:93} INFO - QueuedLocalWorker running ['airflow', 'tasks', 'run', 'retail_batch_pipeline_dev', 'transform', 'backfill__2025-01-21T00:00:00+00:00', '--depends-on-past', 'ignore', '--local', '--pool', 'default_pool', '--subdir', 'DAGS_FOLDER/retail_batch_pipeline.py', '--cfg-path', '/tmp/tmp31qzsyad']
+/tmp/venv-airflow/lib/python3.12/site-packages/airflow/executors/local_executor.py:117 DeprecationWarning: This process (pid=60385) is multi-threaded, use of fork() may lead to deadlocks in the child.
+[2026-12-12T17:00:36.723+0000] {backfill_job_runner.py:464} INFO - [backfill progress] | finished run 0 of 1 | tasks waiting: 1 | succeeded: 2 | running: 1 | failed: 0 | skipped: 0 | deadlocked: 0 | not ready: 1
+[2026-12-12T17:00:36.750+0000] {dagbag.py:588} INFO - Filling up the DagBag from /workspaces/retail-financial-dwh-pipeline/dags/retail_batch_pipeline.py
+[2026-12-12T17:00:36.776+0000] {task_command.py:467} INFO - Running <TaskInstance: retail_batch_pipeline_dev.transform backfill__2025-01-21T00:00:00+00:00 [queued]> on host codespaces-37df29
+[2026-12-12T17:00:37.741+0000] {backfill_job_runner.py:464} INFO - [backfill progress] | finished run 0 of 1 | tasks waiting: 1 | succeeded: 2 | running: 1 | failed: 0 | skipped: 0 | deadlocked: 0 | not ready: 1
+[2026-12-12T17:00:38.752+0000] {backfill_job_runner.py:622} ERROR - Task instance <TaskInstance: retail_batch_pipeline_dev.reconcile backfill__2025-01-21T00:00:00+00:00 [upstream_failed]> upstream failed
+[2026-12-12T17:00:38.757+0000] {backfill_job_runner.py:303} WARNING - TaskInstanceKey(dag_id='retail_batch_pipeline_dev', task_id='transform', run_id='backfill__2025-01-21T00:00:00+00:00', try_number=4, map_index=-1) state success not in running=dict_values([<TaskInstance: retail_batch_pipeline_dev.transform backfill__2025-01-21T00:00:00+00:00 [queued]>])
+[2026-12-12T17:00:38.758+0000] {backfill_job_runner.py:208} ERROR - Task instance <TaskInstance: retail_batch_pipeline_dev.transform backfill__2025-01-21T00:00:00+00:00 [failed]> failed
+[2026-12-12T17:00:38.761+0000] {dagrun.py:823} ERROR - Marking run <DagRun retail_batch_pipeline_dev @ 2025-01-21 00:00:00+00:00: backfill__2025-01-21T00:00:00+00:00, state:running, queued_at: 2026-12-12 16:59:29.618684+00:00. externally triggered: False> failed
+[2026-12-12T17:00:38.761+0000] {dagrun.py:905} INFO - DagRun Finished: dag_id=retail_batch_pipeline_dev, execution_date=2025-01-21 00:00:00+00:00, run_id=backfill__2025-01-21T00:00:00+00:00, run_start_date=2026-12-12 16:59:29.753664+00:00, run_end_date=2026-12-12 17:00:38.761579+00:00, run_duration=69.007915, state=failed, external_trigger=False, run_type=backfill, data_interval_start=2025-01-21 00:00:00+00:00, data_interval_end=2025-02-10 00:00:00+00:00, dag_hash=None
+[2026-12-12T17:00:38.762+0000] {backfill_job_runner.py:464} INFO - [backfill progress] | finished run 1 of 1 | tasks waiting: 0 | succeeded: 2 | running: 0 | failed: 2 | skipped: 0 | deadlocked: 0 | not ready: 0
+[2026-12-12T17:00:39.764+0000] {local_executor.py:423} INFO - Shutting down LocalExecutor; waiting for running tasks to finish.  Signal again if you don't want to wait.
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/tmp/venv-airflow/lib/python3.12/site-packages/airflow/__main__.py", line 90, in <module>
+    main()
+  File "/tmp/venv-airflow/lib/python3.12/site-packages/airflow/__main__.py", line 62, in main
+    args.func(args)
+  File "/tmp/venv-airflow/lib/python3.12/site-packages/airflow/cli/cli_config.py", line 49, in command
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/venv-airflow/lib/python3.12/site-packages/airflow/utils/cli.py", line 116, in wrapper
+    return f(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^
+  File "/tmp/venv-airflow/lib/python3.12/site-packages/airflow/utils/providers_configuration_loader.py", line 55, in wrapped_function
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/venv-airflow/lib/python3.12/site-packages/airflow/cli/commands/dag_command.py", line 165, in dag_backfill
+    _run_dag_backfill(dags, args)
+  File "/tmp/venv-airflow/lib/python3.12/site-packages/airflow/cli/commands/dag_command.py", line 109, in _run_dag_backfill
+    dag.run(
+  File "/tmp/venv-airflow/lib/python3.12/site-packages/airflow/models/dag.py", line 2948, in run
+    run_job(job=job, execute_callable=job_runner._execute)
+  File "/tmp/venv-airflow/lib/python3.12/site-packages/airflow/utils/session.py", line 97, in wrapper
+    return func(*args, session=session, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/venv-airflow/lib/python3.12/site-packages/airflow/jobs/job.py", line 421, in run_job
+    return execute_job(job, execute_callable=execute_callable)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/venv-airflow/lib/python3.12/site-packages/airflow/jobs/job.py", line 450, in execute_job
+    ret = execute_callable()
+          ^^^^^^^^^^^^^^^^^^
+  File "/tmp/venv-airflow/lib/python3.12/site-packages/airflow/utils/session.py", line 97, in wrapper
+    return func(*args, session=session, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/venv-airflow/lib/python3.12/site-packages/airflow/jobs/backfill_job_runner.py", line 1025, in _execute
+    raise BackfillUnfinished(err, ti_status)
+airflow.exceptions.BackfillUnfinished: Some task instances failed:
+DAG ID                     Task ID    Run ID                                 Try number
+-------------------------  ---------  -----------------------------------  ------------
+retail_batch_pipeline_dev  reconcile  backfill__2025-01-21T00:00:00+00:00             1
+retail_batch_pipeline_dev  transform  backfill__2025-01-21T00:00:00+00:00             3
+
+exit_code=1

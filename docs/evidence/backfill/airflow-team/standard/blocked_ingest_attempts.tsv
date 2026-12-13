@@ -1,0 +1,4 @@
+run_id	status	triggered_by	message
+10	FAILED	backfill__2025-02-10T00:00:00+00:00	Blocked: the previous batch has no successful DagRun in Airflow
+11	FAILED	backfill__2025-02-10T00:00:00+00:00	Blocked: the previous batch has no successful DagRun in Airflow
+12	FAILED	backfill__2025-02-10T00:00:00+00:00	Blocked: the previous batch has no successful DagRun in Airflow

@@ -1,0 +1,14 @@
+database=retail_dev  generated_at_utc=2026-12-12 17:03:24
+Batch  Stage      Status   Seconds   In    Valid  Rejected  Duplicate  Started (UTC)        Last success (UTC)   Triggered by                         Message
+1      ingest     SUCCESS  0.266419  3505  3505   0         0          2026-12-12 16:59:20  2026-12-12 16:59:21  backfill__2025-01-01T00:00:00+00:00  -
+1      validate   SUCCESS  0.631973  3505  3505   0         0          2026-12-12 16:59:22  2026-12-12 16:59:22  backfill__2025-01-01T00:00:00+00:00  -
+1      transform  SUCCESS  0.725117  3505  3505   0         0          2026-12-12 16:59:24  2026-12-12 16:59:24  backfill__2025-01-01T00:00:00+00:00  -
+1      reconcile  SUCCESS  0.272999  -     -      -         -          2026-12-12 16:59:26  2026-12-12 16:59:26  backfill__2025-01-01T00:00:00+00:00  -
+2      ingest     FAILED   0.184086  -     -      -         -          2026-12-12 17:03:21  2026-12-12 17:02:09  backfill__2025-01-21T00:00:00+00:00  Missing or invalid JSON summary on the last stdout line | Command e...
+2      validate   SUCCESS  0.672978  3559  3559   0         0          2026-12-12 17:02:09  2026-12-12 17:02:10  backfill__2025-01-21T00:00:00+00:00  -
+2      transform  SUCCESS  0.708493  3559  3559   0         0          2026-12-12 17:02:12  2026-12-12 17:02:12  backfill__2025-01-21T00:00:00+00:00  -
+2      reconcile  SUCCESS  0.491972  -     -      -         -          2026-12-12 17:02:14  2026-12-12 17:02:14  backfill__2025-01-21T00:00:00+00:00  -
+3      ingest     SUCCESS  0.255958  3536  3536   0         0          2026-12-12 17:01:58  2026-12-12 17:01:58  backfill__2025-02-10T00:00:00+00:00  -
+3      validate   SUCCESS  0.67422   3536  3536   0         0          2026-12-12 17:01:59  2026-12-12 17:02:00  backfill__2025-02-10T00:00:00+00:00  -
+3      transform  SUCCESS  0.894074  3536  3536   0         0          2026-12-12 17:02:01  2026-12-12 17:02:02  backfill__2025-02-10T00:00:00+00:00  -
+3      reconcile  SUCCESS  0.47275   -     -      -         -          2026-12-12 17:02:03  2026-12-12 17:02:03  backfill__2025-02-10T00:00:00+00:00  -
