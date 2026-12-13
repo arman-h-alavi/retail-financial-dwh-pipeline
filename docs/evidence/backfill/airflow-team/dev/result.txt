@@ -1,0 +1,18 @@
+result=PASSED
+scenario=interrupt
+engine=airflow
+mode=team
+dataset=dev
+database=retail_dev
+started_at_utc=2026-12-12T16:58:50Z
+platform=Linux
+python=3.12.3
+psql=psql (PostgreSQL) 16.16 (Ubuntu 16.16-1.pgdg24.04+1)
+server_version=16.6 (Debian 16.6-1.pgdg120+1)
+airflow_version=2.10.5
+backfill_environment=AIRFLOW__SCHEDULER__SCHEDULE_AFTER_TASK_EXECUTION=False
+pg_dump=pg_dump (PostgreSQL) 16.16 (Ubuntu 16.16-1.pgdg24.04+1)
+pg_restore=pg_restore (PostgreSQL) 16.16 (Ubuntu 16.16-1.pgdg24.04+1)
+rollback.diff=IDENTICAL: before_failure.txt and after_failure.txt (20 lines, sha256 54493264ab0d9e748815594753ff742fb7302b0b496df3905731028db03bd80f)
+recovery.diff=IDENTICAL: healthy_kpis.txt and recovered_kpis.txt (28 lines, sha256 7b048cfd0cdda42f84a8dead54afd7c5c6776e137c11efe91bbec18565d0262d)
+finished_at_utc=2026-12-12T17:02:05Z

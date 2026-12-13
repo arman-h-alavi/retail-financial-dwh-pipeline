@@ -1,4 +1,0 @@
-run_id	status	triggered_by	message
-7	FAILED	direct__2025-01-21T00:00:00+00:00	MOCK stage double: Controlled failure inside the transform transaction (stage=transform, batch=2, fault=manual) | Command exited with code 1
-8	FAILED	direct__2025-01-21T00:00:00+00:00	MOCK stage double: Controlled failure inside the transform transaction (stage=transform, batch=2, fault=manual) | Command exited with code 1
-9	FAILED	direct__2025-01-21T00:00:00+00:00	MOCK stage double: Controlled failure inside the transform transaction (stage=transform, batch=2, fault=manual) | Command exited with code 1

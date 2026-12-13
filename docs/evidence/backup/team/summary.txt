@@ -1,0 +1,16 @@
+result=PASSED
+mode=team
+source=retail_dev
+restored=retail_restore
+captured_at_utc=2026-12-12T17:03:33Z
+server_version=16.6 (Debian 16.6-1.pgdg120+1)
+pg_dump_version=pg_dump (PostgreSQL) 16.16 (Ubuntu 16.16-1.pgdg24.04+1)
+pg_restore_version=pg_restore (PostgreSQL) 16.16 (Ubuntu 16.16-1.pgdg24.04+1)
+backup_seconds=0.254
+dump_bytes=894273
+tables_compared=30
+rows_compared=59677
+restore_seconds=1.005
+table_counts=IDENTICAL: source_counts.txt and restored_counts.txt (30 lines, sha256 4ba5c9d1acc136c8a7f9dcfda7d66421fd6e3d2217754d57301dbcd52b2e2084)
+kpis=IDENTICAL: source_kpis.txt and restored_kpis.txt (28 lines, sha256 7b048cfd0cdda42f84a8dead54afd7c5c6776e137c11efe91bbec18565d0262d)
+temporary_database_dropped=yes

@@ -1,4 +1,0 @@
-run_id	status	triggered_by	message
-10	FAILED	direct__2025-02-10T00:00:00+00:00	Blocked: batch 2 is not complete (ingest=SUCCESS, validate=SUCCESS, transform=FAILED, reconcile=PENDING)
-11	FAILED	direct__2025-02-10T00:00:00+00:00	Blocked: batch 2 is not complete (ingest=SUCCESS, validate=SUCCESS, transform=FAILED, reconcile=PENDING)
-12	FAILED	direct__2025-02-10T00:00:00+00:00	Blocked: batch 2 is not complete (ingest=SUCCESS, validate=SUCCESS, transform=FAILED, reconcile=PENDING)

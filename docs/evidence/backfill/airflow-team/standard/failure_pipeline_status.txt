@@ -1,0 +1,14 @@
+database=retail_standard  generated_at_utc=2026-12-12 17:18:55
+Batch  Stage      Status   Seconds    In      Valid   Rejected  Duplicate  Started (UTC)        Last success (UTC)   Triggered by                         Message
+1      ingest     SUCCESS  3.970093   350134  350134  0         0          2026-12-12 17:12:22  2026-12-12 17:12:26  backfill__2025-01-01T00:00:00+00:00  -
+1      validate   SUCCESS  44.299243  350134  350134  0         0          2026-12-12 17:12:27  2026-12-12 17:13:11  backfill__2025-01-01T00:00:00+00:00  -
+1      transform  SUCCESS  41.026197  350134  350134  0         0          2026-12-12 17:13:12  2026-12-12 17:13:53  backfill__2025-01-01T00:00:00+00:00  -
+1      reconcile  SUCCESS  10.0395    -       -       -         -          2026-12-12 17:13:54  2026-12-12 17:14:04  backfill__2025-01-01T00:00:00+00:00  -
+2      ingest     SUCCESS  3.633963   353444  353444  0         0          2026-12-12 17:14:11  2026-12-12 17:14:15  backfill__2025-01-21T00:00:00+00:00  -
+2      validate   SUCCESS  53.325315  353444  353444  0         0          2026-12-12 17:14:16  2026-12-12 17:15:10  backfill__2025-01-21T00:00:00+00:00  -
+2      transform  FAILED   52.172074  -       -       -         -          2026-12-12 17:18:01  -                    backfill__2025-01-21T00:00:00+00:00  Missing or invalid JSON summary on the last stdout line | Command e...
+2      reconcile  PENDING  -          -       -       -         -          -                    -                    -                                    -
+3      ingest     PENDING  -          -       -       -         -          -                    -                    -                                    -
+3      validate   PENDING  -          -       -       -         -          -                    -                    -                                    -
+3      transform  PENDING  -          -       -       -         -          -                    -                    -                                    -
+3      reconcile  PENDING  -          -       -       -         -          -                    -                    -                                    -
