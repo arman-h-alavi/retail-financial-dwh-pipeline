@@ -1,0 +1,4 @@
+NAME                         READY   STATUS    RESTARTS   AGE   IP           NODE                   NOMINATED NODE   READINESS GATES
+postgres-0                   1/1     Running   0          62s   10.244.0.8   retail-control-plane   <none>           <none>
+retail-api-f998dc644-bhvm4   0/1     Running   0          62s   10.244.0.6   retail-control-plane   <none>           <none>
+retail-api-f998dc644-lb8mq   0/1     Running   0          62s   10.244.0.5   retail-control-plane   <none>           <none>

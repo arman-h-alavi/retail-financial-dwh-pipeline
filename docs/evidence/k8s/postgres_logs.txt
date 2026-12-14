@@ -1,0 +1,100 @@
+CREATE DATABASE
+CREATE DATABASE
+CREATE DATABASE
+CREATE DATABASE
+CREATE DATABASE
+SET
+CREATE SCHEMA
+CREATE SCHEMA
+CREATE SCHEMA
+CREATE SCHEMA
+CREATE SCHEMA
+CREATE SCHEMA
+CREATE TABLE
+INSERT 0 3
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+RESET
+GRANT
+GRANT
+GRANT
+ALTER DEFAULT PRIVILEGES
+SET
+CREATE SCHEMA
+CREATE SCHEMA
+CREATE SCHEMA
+CREATE SCHEMA
+CREATE SCHEMA
+CREATE SCHEMA
+CREATE TABLE
+INSERT 0 3
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+RESET
+GRANT
+GRANT
+GRANT
+ALTER DEFAULT PRIVILEGES
+SET
+CREATE SCHEMA
+CREATE SCHEMA
+CREATE SCHEMA
+CREATE SCHEMA
+CREATE SCHEMA
+CREATE SCHEMA
+CREATE TABLE
+INSERT 0 3
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+RESET
+GRANT
+GRANT
+GRANT
+ALTER DEFAULT PRIVILEGES
+init done
+
+waiting for server to shut down...2026-12-14 00:09:30.917 UTC [56] LOG:  received fast shutdown request
+.2026-12-14 00:09:30.918 UTC [56] LOG:  aborting any active transactions
+2026-12-14 00:09:30.919 UTC [56] LOG:  background worker "logical replication launcher" (PID 62) exited with exit code 1
+2026-12-14 00:09:30.919 UTC [57] LOG:  shutting down
+2026-12-14 00:09:30.920 UTC [57] LOG:  checkpoint starting: shutdown immediate
+2026-12-14 00:09:30.991 UTC [57] LOG:  checkpoint complete: wrote 4646 buffers (28.4%); 0 WAL file(s) added, 0 removed, 1 recycled; write=0.035 s, sync=0.032 s, total=0.072 s; sync files=1540, longest=0.001 s, average=0.001 s; distance=21637 kB, estimate=21637 kB; lsn=0/2A0B9F8, redo lsn=0/2A0B9F8
+2026-12-14 00:09:30.998 UTC [56] LOG:  database system is shut down
+ done
+server stopped
+
+PostgreSQL init process complete; ready for start up.
+
+2026-12-14 00:09:31.032 UTC [1] LOG:  starting PostgreSQL 16.6 (Debian 16.6-1.pgdg120+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 12.2.0-14) 12.2.0, 64-bit
+2026-12-14 00:09:31.032 UTC [1] LOG:  listening on IPv4 address "0.0.0.0", port 5432
+2026-12-14 00:09:31.032 UTC [1] LOG:  listening on IPv6 address "::", port 5432
+2026-12-14 00:09:31.033 UTC [1] LOG:  listening on Unix socket "/var/run/postgresql/.s.PGSQL.5432"
+2026-12-14 00:09:31.036 UTC [88] LOG:  database system was shut down at 2026-12-14 00:09:30 UTC
+2026-12-14 00:09:31.039 UTC [1] LOG:  database system is ready to accept connections
+2026-12-14 00:09:47.932 UTC [112] ERROR:  relation "ops.v_last_success" does not exist at character 53
+2026-12-14 00:09:47.932 UTC [112] STATEMENT:  SELECT max(last_success_at) AS last_success_at FROM ops.v_last_success WHERE stage = 'reconcile'
+2026-12-14 00:09:47.932 UTC [111] ERROR:  relation "ops.v_last_success" does not exist at character 53
+2026-12-14 00:09:47.932 UTC [111] STATEMENT:  SELECT max(last_success_at) AS last_success_at FROM ops.v_last_success WHERE stage = 'reconcile'
+2026-12-14 00:09:57.910 UTC [132] ERROR:  relation "ops.v_last_success" does not exist at character 53
+2026-12-14 00:09:57.910 UTC [132] STATEMENT:  SELECT max(last_success_at) AS last_success_at FROM ops.v_last_success WHERE stage = 'reconcile'
+2026-12-14 00:09:57.910 UTC [133] ERROR:  relation "ops.v_last_success" does not exist at character 53
+2026-12-14 00:09:57.910 UTC [133] STATEMENT:  SELECT max(last_success_at) AS last_success_at FROM ops.v_last_success WHERE stage = 'reconcile'
+2026-12-14 00:10:05.845 UTC [143] ERROR:  relation "ops.v_last_success" does not exist at character 53
+2026-12-14 00:10:05.845 UTC [143] STATEMENT:  SELECT max(last_success_at) AS last_success_at FROM ops.v_last_success WHERE stage = 'reconcile'
+2026-12-14 00:10:05.848 UTC [144] ERROR:  relation "ops.v_last_success" does not exist at character 53
+2026-12-14 00:10:05.848 UTC [144] STATEMENT:  SELECT max(last_success_at) AS last_success_at FROM ops.v_last_success WHERE stage = 'reconcile'
+2026-12-14 00:10:07.915 UTC [156] ERROR:  relation "ops.v_last_success" does not exist at character 53
+2026-12-14 00:10:07.915 UTC [156] STATEMENT:  SELECT max(last_success_at) AS last_success_at FROM ops.v_last_success WHERE stage = 'reconcile'
+2026-12-14 00:10:07.915 UTC [157] ERROR:  relation "ops.v_last_success" does not exist at character 53
+2026-12-14 00:10:07.915 UTC [157] STATEMENT:  SELECT max(last_success_at) AS last_success_at FROM ops.v_last_success WHERE stage = 'reconcile'
+2026-12-14 00:10:17.926 UTC [175] ERROR:  relation "ops.v_last_success" does not exist at character 53
+2026-12-14 00:10:17.926 UTC [175] STATEMENT:  SELECT max(last_success_at) AS last_success_at FROM ops.v_last_success WHERE stage = 'reconcile'
+2026-12-14 00:10:17.926 UTC [176] ERROR:  relation "ops.v_last_success" does not exist at character 53
+2026-12-14 00:10:17.926 UTC [176] STATEMENT:  SELECT max(last_success_at) AS last_success_at FROM ops.v_last_success WHERE stage = 'reconcile'
+2026-12-14 00:10:25.850 UTC [188] ERROR:  relation "ops.v_last_success" does not exist at character 53
+2026-12-14 00:10:25.850 UTC [188] STATEMENT:  SELECT max(last_success_at) AS last_success_at FROM ops.v_last_success WHERE stage = 'reconcile'
+2026-12-14 00:10:25.857 UTC [189] ERROR:  relation "ops.v_last_success" does not exist at character 53
+2026-12-14 00:10:25.857 UTC [189] STATEMENT:  SELECT max(last_success_at) AS last_success_at FROM ops.v_last_success WHERE stage = 'reconcile'

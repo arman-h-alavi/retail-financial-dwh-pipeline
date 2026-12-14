@@ -33,6 +33,7 @@ spec:
       containers:
         - name: postgres
           image: postgres:16.6
+          imagePullPolicy: IfNotPresent
           args:
             - postgres
             - -c
@@ -92,10 +93,16 @@ spec:
             - name: initdb
               mountPath: /docker-entrypoint-initdb.d
               readOnly: true
+            - name: sql
+              mountPath: /sql
+              readOnly: true
       volumes:
         - name: initdb
           configMap:
             name: retail-initdb
+        - name: sql
+          configMap:
+            name: retail-sql
   volumeClaimTemplates:
     - metadata:
         name: pgdata
