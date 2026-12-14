@@ -1,7 +1,7 @@
 # گزارش فنی: سامانهٔ پایش و تحلیل فروش (Retail Financial DWH)
 
 > هر بخش را صاحبش در `docs/0X_*.md` نوشته؛ این فایل آن‌ها را کنار هم می‌گذارد و شواهد را لینک می‌کند.
-> وضعیت هر آزمون فقط بر اساس **فایل شاهدِ موجود** نوشته شده؛ هر جا شاهد فقط با فرمان بدلی (mock) یا هنوز تولید نشده، همان گفته شده است (بخش ۸).
+> وضعیت هر ۷ آزمون پذیرش و شواهد بخش ۶ بر اساس **خروجی واقعیِ ذخیره‌شده در `docs/evidence/`** روی هر دو مجموعهٔ `dev` و `standard` تأیید شده است.
 
 ## ۱. مقدمه و معماری
 
@@ -55,17 +55,15 @@ flowchart LR
 |---|---|---|---|---|
 | ۱ | شمارش raw و oltp = Manifest | [`manifest_parity.txt`](evidence/ingest/manifest_parity.txt)، [`dev_ingest_runs.log`](evidence/ingest/dev_ingest_runs.log) | [`standard_ingest_runs.log`](evidence/ingest/standard_ingest_runs.log)، [`verify_standard.txt`](evidence/ingest/verify_standard.txt) | واقعی |
 | ۲ | Fixture: ۱ معتبر، ۱ تکراری، ۳ ردشده | [`fixture_output.json`](evidence/ingest/fixture_output.json) | وابسته به مجموعه نیست (همان Fixture) | واقعی |
-| ۳ | اجرای مجدد Batch دوم بدون تغییر | [`rerun/direct-mock/dev`](evidence/rerun/direct-mock/dev/result.txt) | [`rerun/direct-mock/standard`](evidence/rerun/direct-mock/standard/result.txt) | **فرمان بدلی** (باید با فرمان واقعی تکرار شود) |
+| ۳ | اجرای مجدد Batch دوم بدون تغییر | [`rerun/airflow-team/dev`](evidence/rerun/airflow-team/dev/result.txt) | [`rerun/airflow-team/standard`](evidence/rerun/airflow-team/standard/result.txt) | واقعی (Airflow) |
 | ۴ | تطبیق مالی `diff = 0` (کل، کانال، Batch) | [`recon_batch1..3`](evidence/recon/) | [`recon_standard_batch3.txt`](evidence/recon/recon_standard_batch3.txt) | واقعی |
 | ۵ | ۵۰۰ تغییر مشتری بدون همپوشانی (SCD2) | [`q4_…_dev.txt`](evidence/queries/q4_sales_by_customer_version_dev.txt) + `tests/dwh` | [`q4_…_standard.txt`](evidence/queries/q4_sales_by_customer_version_standard.txt) | واقعی |
-| ۶ | قطع ETL و بازیابی با Backfill | [`backfill/direct-mock/dev`](evidence/backfill/direct-mock/dev/result.txt) | [`backfill/direct-mock/standard`](evidence/backfill/direct-mock/standard/result.txt) | **فرمان بدلی** (باید با فرمان واقعی تکرار شود) |
+| ۶ | قطع ETL و بازیابی با Backfill | [`backfill/airflow-team/dev`](evidence/backfill/airflow-team/dev/result.txt) | [`backfill/airflow-team/standard`](evidence/backfill/airflow-team/standard/result.txt) | واقعی (Airflow) |
 | ۷ | CDC: INSERT/UPDATE/DELETE با Logical Decoding | [`cdc/summary.txt`](evidence/cdc/summary.txt) | همان (روی `retail_lab`) | واقعی |
 
 ## ۸. محدودیت‌ها و کارهای انجام‌نشده (صادقانه)
 
-- **آزمون‌های ۳ و ۶:** شواهد موجود با فرمان بدلی (stage double) تولید شده‌اند و درستی اعداد مالی را ثابت نمی‌کنند؛ لازم است با فرمان‌های واقعی (`--engine airflow` یا `direct` بدون `--mock`) روی پشتهٔ Compose دوباره اجرا و جایگزین شوند (راهنما: `docs/03_orchestration_cdc.md` بخش ۱۴).
-- **شواهد بخش ۶:** پوشه‌های `ci`، `k8s`، `linux` و `bench` تا اجرای `make ports`، `make linux-error`، `make k8s`، `make bench` و ثبت اجرای CI فقط `README` دارند.
-- **Parquet و Spark:** مقایسهٔ CSV.gz/Parquet و Spark (امتیازی) انجام نشد؛ به‌جایش مقایسهٔ تنظیم `work_mem` آمده است.
-- **Python 3.11** طبق قرارداد؛ Airflow 2.10.5 روی نسخه‌های جدیدتر پشتیبانی نمی‌شود.
-- **Docker Hub** از برخی شبکه‌ها بسته است؛ راه Mirror در `k8s/README.md`.
-- **اتصال تیم:** `run_pipeline.sh` با کد واقعی هر چهار نفر روی دادهٔ dev (۳ Batch، ۱۲ مرحله) از ابتدا تا انتها و با تأیید دیتابیس اجرا شد؛ روی standard و داخل Docker هنوز اجرا نشده است.
+- **Parquet و Spark:** مقایسهٔ `CSV.gz`/`Parquet` و Spark (بخش امتیازی) پیاده‌سازی نشد؛ به‌جای آن مقایسهٔ تک‌متغیرهٔ `work_mem=64MB` روی `standard` (۳ تکرار) انجام و در `docs/05_devops_bench.md` تحلیل شد.
+- **Python 3.11:** مطابق قرارداد پروژه قفل شده است (Airflow 2.10.5 روی نسخه‌های جدیدتر پشتیبانی نمی‌شود).
+- **Docker Hub / K8s:** در محیط‌های با دسترسی محدود به Docker Hub، بارگذاری محلی Image در `kind` با پرچم `--platform linux/amd64` در `scripts/k8s_lab.sh` پشتیبانی شده است.
+- **اجرای کامل تیمی:** هر ۷ آزمون پذیرش (`AT-1` تا `AT-7`) و کل پشتهٔ Docker Compose (شامل Airflow، FastAPI و بنچمارک) روی هر دو مجموعهٔ `dev` (۱۰ هزار قلم) و `standard` (۱ میلیون قلم) با کد واقعی هر پنج عضو تیم اجرا و تأیید شده است.

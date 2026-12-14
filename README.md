@@ -1,290 +1,213 @@
-انبار دادهٔ فروش چندکاناله و تطبیق مالی (Retail Financial DWH)
+<p align="center">
+  <a href="#persian-version">نسخه‌ی فارسی</a> &nbsp;•&nbsp; <a href="#english-version">English Version</a>
+</p>
 
-پیاده‌سازی کامل خط لولهٔ مهندسی داده برای یک فروشگاه خرده‌فروشی با ۸ شعبه حضوری (POS) و یک کانال آنلاین (ONLINE)؛ شامل دریافت داده‌های خام، اعتبارسنجی، مدل عملیاتی نرمال، مدل ابعادی با تغییرات تاریخی مشتری (SCD Type 2)، تطبیق مالی دقیق در واحد خرد (bigint)، ارکستریشن دسته‌ای با Airflow، آزمایشگاه CDC، و سرویس API و داشبورد تحلیلی.
+<div dir="rtl" id="persian-version">
 
-۱. معماری و مسیر جریان داده
+# انبار داده‌ی مالی و خط لوله‌ی تحلیلی خرده‌فروشی (Retail Financial DWH)
 
-فایل‌های خام (CSV.gz / JSONL.gz)
-   │  (بررسی SHA-256 با MANIFEST.json)
-   ▼
-[ raw ]   کپی دست‌نخورده و تغییرناپذیر فایل‌ها (همه ستون‌ها text)
+پیاده‌سازی کامل و کانتینری یک سامانه‌ی مهندسی داده برای پایش و تحلیل فروش چندکاناله‌ی خرده‌فروشی (**۸ شعبه‌ی حضوری `S01..S08` و ۱ کانال آنلاین `WEB`**)؛ طراحی‌شده برای تضمین تطبیق مالی دقیق تا آخرین واحد خرد (`BIGINT`)، نگهداری تاریخچه‌ی تغییر بخش مشتریان با **SCD نوع ۲**، ارکستریشن تکرارپذیر در **Apache Airflow**، آزمایشگاه **PostgreSQL Logical Decoding (CDC)** و سرویس تحلیلی **FastAPI**.
+
+## ۱. معماری و جریان داده
+
+<div dir="ltr">
+
+```text
+Raw Files (CSV.gz / JSONL.gz + MANIFEST.json SHA-256)
    │
    ▼
-[ stg ]   اعتبارسنجی جامع و ثبت وضعیت (VALID / DUPLICATE / REJECTED) + کد دلیل رد
+[ raw.* ]   Immutable landing zone (all TEXT columns, UPDATE forbidden via trigger)
    │
    ▼
-[ oltp ]  مدل عملیاتی نرمال (3NF) با کلیدها، قیدهای یکپارچگی و تاریخچه تغییر بخش مشتری
+[ stg.* ]   Validation & quarantine (VALID / DUPLICATE / REJECTED + reject_reason)
    │
    ▼
-[ dwh ]   مدل ابعادی (Star Schema) با کلیدهای جایگزین (SK) و SCD Type 2 روی مشتری
+[ oltp.* ]  Normalized 3NF operational model (PK/FK/CHECK + customer_segment_history)
    │
    ▼
-[ mart ]  اسکیمای تحلیلی بهینه‌شده برای گزارش‌گیری سریع
+[ dwh.* ]   Dimensional Star Schema (fact_sales, fact_returns, dim_customer SCD Type 2)
    │
    ▼
-[ API & Dashboard ]  سرویس FastAPI (فقط‌خواندنی) + داشبورد تحلیلی (حداقل ۳ نمودار)
+[ mart.* ]  Pre-aggregated analytical marts (1021.98 ms → ~1.54 ms on 1M-row standard)
+   │
+   ▼
+[ FastAPI & Dashboard ]  Read-only API (retail_ro) + offline 3-chart BI dashboard
+```
 
+</div>
 
-ارکستریشن: Apache Airflow (با LocalExecutor) کل مراحل را به‌صورت دسته‌ای (Batch به Batch: 01، 02، 03) اجرا و مدیریت می‌کند.
+- **ارکستریشن:** Apache Airflow `2.10.5` (`LocalExecutor`) سه Batch بیست‌روزه (`01 → 02 → 03`) را به‌صورت ترتیبی در چهار مرحله (`ingest → validate → transform → reconcile`) با قابلیت Retry، Backfill و مشاهده‌پذیری در `ops.*` اجرا می‌کند.
+- **پایگاه‌داده‌های ایزوله:** `retail_dev` (۱۰ هزار قلم)، `retail_standard` (۱ میلیون قلم)، `retail_fixture` (آزمون کیفیت)، `retail_lab` (آزمایشگاه CDC) و `airflow` (متادیتای Airflow) — داده‌های `dev` و `standard` هرگز در یک پایگاه‌داده ترکیب نمی‌شوند.
+- **استک فنی قفل‌شده:** PostgreSQL `16.6` (تنظیم روی UTC و `wal_level=logical`)، Python `3.11`، `psycopg 3.2.3` (SQL صریح بدون ORM)، FastAPI `0.115.6`، Uvicorn `0.32.1`، Pytest `8.3.4` و Ruff `0.8.4`.
 
-استک فنی ثابت (نسخه‌ها در requirements.txt و docker-compose.yml قفل شده‌اند):
+---
 
-PostgreSQL 16.6 (تنظیم‌شده روی UTC و wal_level=logical)
+## ۲. راه‌اندازی سریع (Quick Start)
 
-Python 3.11+ به همراه psycopg 3.2.3 (SQL صریح بدون ORM)
+### پیش‌نیازها و محیط پایتون
 
-Apache Airflow 2.10.5 (LocalExecutor)
+<div dir="ltr">
 
-FastAPI 0.115.6 + Uvicorn 0.32.1
-
-Pytest 8.3.4 و Ruff 0.8.4
-
-۲. راه‌اندازی سریع (Quick Start — ۵ دقیقه)
-
-الف) پیش‌نیازها و نصب محیط پایتون
-
-python -m venv .venv
-source .venv/bin/activate          # در ویندوز: .venv\Scripts\activate
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
 pip install -r requirements.txt
 pip install -e .
+cp .env.example .env   # رمزهای محلی را تنظیم کنید (فایل .env هرگز Commit نمی‌شود)
+```
 
+</div>
 
-نکته برای کاربران ویندوز: اسکریپت‌های Bash نیاز به پایان خط LF دارند (در .gitattributes تنظیم شده است). پیش از Clone کردن، git config --global core.autocrlf false را اجرا کنید یا پروژه را داخل WSL2 بالا بیاورید.
+### تولید یا راستی‌آزمایی داده‌ها (در Git ذخیره نمی‌شوند)
 
-ب) تنظیم متغیرهای محیطی
+<div dir="ltr">
 
-cp .env.example .env
-
-
-مقادیر رمزهای عبور (PGPASSWORD، API_PGPASSWORD، POSTGRES_PASSWORD، AIRFLOW_ADMIN_PASSWORD و AIRFLOW_WEBSERVER_SECRET_KEY) را در فایل .env تنظیم کنید. فایل .env هرگز نباید Commit شود.
-
-ج) آماده‌سازی داده‌ها (هرگز در Git ذخیره نمی‌شوند)
-
-دو مجموعه دادهٔ کاملاً مستقل وجود دارد که در پوشه‌های جداگانه قرار می‌گیرند و هرگز در یک دیتابیس مخلوط نمی‌شوند:
-
-data/dev/: مجموعه آزمایشی (10,000 قلم فروش، 600 مرجوعی)
-
-data/standard/: مجموعه استاندارد مبنای ارزیابی (1,000,000 قلم فروش، 56,905 مرجوعی)
-
-روش اول (کپی از بسته پروژه): پوشه‌های dev و standard را مستقیماً داخل data/ کپی کنید.
-
-روش دوم (تولید قطعی با Seed ثابت 42):
-
+```bash
 python tools/generate.py retail --rows 10000   --seed 42 --out data/dev
 python tools/generate.py retail --rows 1000000 --seed 42 --out data/standard
-
-
-بررسی سلامت و هش فایل‌ها در برابر MANIFEST.json:
-
 python tools/verify_integrity.py data/dev
 python tools/verify_integrity.py data/standard
+```
 
+</div>
 
-د) بالا آوردن دیتابیس و اجرای تست‌ها
+### اجرای سرویس‌ها و خط لوله
 
-make up          # اجرای کانتینر Postgres روی 127.0.0.1:5432 + ساخت دیتابیس‌ها، نقش‌ها و اسکیماها
-make test        # اجرای تست‌های واحد و یکپارچه روی میزبان
-make test-docker # اجرای تست‌ها داخل کانتینر ایزوله
+<div dir="ltr">
 
+```bash
+make up                       # اجرای Postgres 16.6 روی 127.0.0.1:5432
+make test                     # اجرای تست‌های واحد و یکپارچه
+make run DATASET=dev          # اجرای کامل ۳ Batch روی dev (یا DATASET=standard)
+make airflow-up               # اجرای Airflow UI روی [http://127.0.0.1:8080](http://127.0.0.1:8080)
+docker compose --profile api up -d --build api   # اجرای API روی [http://127.0.0.1:8000/dashboard](http://127.0.0.1:8000/dashboard)
+```
+
+</div>
+
+---
+
+## ۳. سرویس‌ها و دستورهای کلیدی عملیاتی
+
+| دستور / Endpoint | کاربرد |
+| :--- | :--- |
+| `GET /health` | بررسی سلامت سرویس، اتصال دیتابیس و `last_success` از `ops.v_last_success` |
+| `GET /api/v1/kpi/{summary,by-category,timeseries,return-rate}` | شاخص‌های کلیدی مالی با فیلتر تاریخ و کانال (واحد خرد `BIGINT`، نقش `retail_ro`) |
+| `GET /dashboard` | داشبورد تعاملی آفلاین شامل ۳ نمودار تحلیلی |
+| `make lint` / `make hygiene` | بررسی استاندارد کد با Ruff و گارد بهداشت مخزن (مسدودسازی `.env`، داده و فایل بالای ۵ مگابایت) |
+| `make ports` / `make linux-error` | اثبات محدودسازی پورت دیتابیس به `127.0.0.1` و تشخیص خطاهای اتصال/دسترسی در لینوکس |
+| `make k8s` | استقرار محلی Postgres و API روی خوشه‌ی Kubernetes (`kind`) در `docs/evidence/k8s/` |
+| `BENCH_COMPARE_DS=standard make bench` | بنچمارک با منابع ثابت (`dev` ×۳، `standard` ×۳ و `work_mem=64MB` ×۳) |
+| `psql -U retail_etl -d retail_dev -v line_id="'L000002534'" -f scripts/trace_record.sql` | ردگیری سرتاسری یک رکورد از لایه‌ی `raw` تا `KPI` |
+
+---
+
+## ۴. آزمون‌های پذیرش و مستندات
+
+هر ۷ آزمون پذیرش (`AT-1` تا `AT-7`) روی هر دو مقیاس `dev` (۱۰ هزار قلم) و `standard` (۱ میلیون قلم) با شواهد واقعی در `docs/evidence/` تایید شده‌اند:
+
+- **گزارش جامع فنی:** [`docs/REPORT.md`](docs/REPORT.md)
+- **سناریوی جلسه‌ی دفاع:** [`docs/DEFENSE.md`](docs/DEFENSE.md)
+- **مستندات ماژول‌ها:** [`01_ingest_oltp.md`](docs/01_ingest_oltp.md) · [`02_dwh_scd.md`](docs/02_dwh_scd.md) · [`03_orchestration_cdc.md`](docs/03_orchestration_cdc.md) · [`04_recon_api.md`](docs/04_recon_api.md) · [`05_devops_bench.md`](docs/05_devops_bench.md)
+
+</div>
 
-۳. اجرای خط لوله داده (ETL & Reconciliation)
+<br>
 
-انتخاب مجموعه داده از طریق متغیر DATASET (dev یا standard) انجام می‌شود. دیتابیس‌های مجزا (retail_dev، retail_standard، retail_fixture، retail_lab و airflow) به‌صورت خودکار هنگام اولیه شدن Postgres ساخته می‌شوند.
+---
+<p align="center"><sub>✦ &nbsp; ✦ &nbsp; ✦</sub></p>
 
-اجرای کامل ۳ Batch (مراحل init → ingest → validate → transform → reconcile)
+---
 
-# اجرا روی محیط میزبان (Host)
-make run DATASET=dev
-make run DATASET=standard
+<br>
 
-# اجرا داخل کانتینر یک‌بارمصرف etl
-make run-docker DATASET=dev
-make run-docker DATASET=standard
+<div dir="ltr" id="english-version">
 
+# Retail Financial Data Warehouse & Analytics Pipeline
 
-اجرای گام‌به‌گام دستورات ماژول‌ها (برای توسعه و دیباگ)
+An end-to-end, containerized Data Engineering platform for multi-channel retail sales (**8 physical POS stores `S01..S08` + 1 Online channel `WEB`**). Built to guarantee exact minor-unit financial reconciliation (`BIGINT`), historical customer tracking via **SCD Type 2**, idempotent batch orchestration in **Apache Airflow**, **PostgreSQL Logical Decoding (CDC)**, and **FastAPI** analytics.
 
-export DATASET=dev
+## 1. Architecture & Data Flow
 
-# ۱. ساخت جداول هر لایه (Idempotent)
-python -m retail.ingest init
-python -m retail.dwh init
-python -m retail.mart init
+```text
+Raw Files (CSV.gz / JSONL.gz + MANIFEST.json SHA-256)
+   │
+   ▼
+[ raw.* ]   Immutable landing zone (all TEXT columns, UPDATE forbidden via trigger)
+   │
+   ▼
+[ stg.* ]   Validation & quarantine (VALID / DUPLICATE / REJECTED + reject_reason)
+   │
+   ▼
+[ oltp.* ]  Normalized 3NF operational model (PK/FK/CHECK + customer_segment_history)
+   │
+   ▼
+[ dwh.* ]   Dimensional Star Schema (fact_sales, fact_returns, dim_customer SCD Type 2)
+   │
+   ▼
+[ mart.* ]  Pre-aggregated analytical marts (1021.98 ms → ~1.54 ms on 1M-row standard)
+   │
+   ▼
+[ FastAPI & Dashboard ]  Read-only API (retail_ro) + offline 3-chart BI dashboard
+```
 
-# ۲. اجرای دسته‌ای به ترتیب ۱، ۲، ۳
-for b in 1 2 3; do
-  python -m retail.ingest load --batch $b
-  python -m retail.ingest validate --batch $b
-  python -m retail.dwh load --batch $b
-  python -m retail.mart refresh
-  python -m retail.recon run --batch $b
-done
+- **Orchestration:** Apache Airflow `2.10.5` (`LocalExecutor`) runs Batches `01 → 02 → 03` sequentially (`ingest → validate → transform → reconcile`) with retries, backfill recovery, and `ops.*` observability.
+- **Isolated Databases:** `retail_dev` (10k rows), `retail_standard` (1M rows), `retail_fixture` (quality fixture), `retail_lab` (CDC lab), and `airflow` (Airflow metadata) — never mixed.
+- **Pinned Stack:** PostgreSQL `16.6` (UTC, `wal_level=logical`), Python `3.11`, `psycopg 3.2.3` (explicit SQL, no ORM), FastAPI `0.115.6`, Uvicorn `0.32.1`, Pytest `8.3.4`, Ruff `0.8.4`.
 
-# ۳. آزمون ایزوله Fixture (در دیتابیس جداگانه retail_fixture)
-python -m retail.ingest fixture
+---
 
+## 2. Quick Start
 
-اتصال مستقیم به دیتابیس با psql
+### Prerequisites & Python Environment
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+pip install -e .
+cp .env.example .env   # Fill local passwords (never commit .env)
+```
 
-make psql DATASET=dev
-
-
-۴. ارکستریشن با Apache Airflow
-
-Airflow با LocalExecutor تنظیم شده و پوشه ریپو به‌صورت زنده در /opt/airflow/repo مانت می‌شود (بنابراین با تغییر در کدها یا DAGها نیازی به Build مجدد Image نیست).
-
-make up           # ابتدا Postgres باید سالم (Healthy) باشد
-make airflow-up   # ساخت Image، اجرای airflow-init و بالا آوردن webserver و scheduler
-
-
-آدرس رابط کاربری: http://127.0.0.1:8080 (نام کاربری و رمز عبور از .env)
-
-نام DAGها:
-
-retail_batch_pipeline_dev
-
-retail_batch_pipeline_standard
-
-اجرای دستورات CLI ایرفلو (مانند Backfill):
-
-make airflow-cli CMD="airflow dags list"
-# اجرای مجدد (Backfill) فقط Batch دوم:
-make airflow-cli CMD="airflow dags backfill -s 2025-01-21 -e 2025-01-22 --reset-dagruns retail_batch_pipeline_dev"
-
-
-توقف سرویس‌های Airflow:
-
-make airflow-down
-
-
-هشدار: هرگز متغیر RETAIL_OPS_MOCK را در سرویس‌های عملیاتی تنظیم نکنید. در صورت محدودیت حافظه (RAM)، سرویس‌های Airflow، آزمایشگاه CDC و بنچمارک را همزمان اجرا نکنید.
-
-۵. سرویس API و داشبورد تحلیلی
-
-سرویس API با نقش فقط‌خواندنی (retail_ro) به دیتابیس متصل می‌شود و فقط روی 127.0.0.1:8000 در دسترس است.
-
-# اجرا با Docker Compose
-docker compose --profile api up -d --build api
-
-# یا اجرا روی میزبان
-DATASET=dev uvicorn retail.api.main:app --host 127.0.0.1 --port 8000
-
-
-Endpointهای کلیدی
-
-GET /health: بررسی سلامت سرویس، دیتابیس و آخرین اجرای موفق (200 OK یا 503 Service Unavailable)
-
-GET /api/v1/kpi/summary?date_from=2025-01-01&date_to=2025-03-01&channel=POS: شاخص‌های کلیدی مالی (همه مبالغ به صورت عدد صحیح واحد خرد _minor)
-
-GET /api/v1/kpi/by-category?...: تفکیک شاخص‌ها بر اساس دسته‌بندی کالا
-
-GET /api/v1/kpi/timeseries?...: روند روزانه فروش خالص به تفکیک کانال
-
-GET /api/v1/kpi/return-rate?...&group_by=channel|category|batch: نرخ مرجوعی مبتنی بر گروه سفارش (Cohort)
-
-GET /dashboard: داشبورد تعاملی آفلاین شامل حداقل ۳ نمودار تحلیلی
-
-۶. آزمون‌های پذیرش و شواهد اجرایی (docs/evidence/)
-
-تمامی سناریوهای پذیرش پروژه، آزمایشگاه‌ها و بنچمارک‌ها از طریق Makefile قابل بازتولید هستند و خروجی آن‌ها در docs/evidence/ ذخیره می‌شود:
-
-دستور make
-
-شرح عملیات و آزمون
-
-مسیر ذخیره شواهد
-
-make lint
-
-بررسی کیفیت و استاندارد کد با ruff
-
-—
-
-make hygiene
-
-اطمینان از عدم وجود فایل داده، فایل حجیم یا Secret در Git
-
-—
-
-make ports
-
-اثبات اینکه پورت Postgres فقط روی 127.0.0.1 باز است
-
-docs/evidence/linux/ports.txt
-
-make linux-error
-
-شبیه‌سازی، تشخیص و رفع خطای اتصال و دسترسی در لینوکس
-
-docs/evidence/linux/
-
-make k8s
-
-اجرای Job اعتبارسنجی داده روی خوشه محلی Kubernetes (kind)
-
-docs/evidence/k8s/
-
-make bench
-
-اجرای بنچمارک تکرارپذیر (BENCH_REPS=3) و مقایسه فرمت/تنظیم
-
-docs/evidence/bench/
-
-اسکریپت‌های عملیاتی و آزمایشگاهی دیگر
-
-تطبیق مالی مستقل (raw در برابر dwh):
-
-python -m retail.recon run --batch 3
-python -m retail.recon report
-
-
-ردگیری یک رکورد از Raw تا KPI (برای دفاع):
-
-psql -U retail_etl -d retail_dev -v line_id="'L000002534'" -f scripts/trace_record.sql
-
-
-آزمایشگاه CDC (با پلاگین test_decoding در دیتابیس retail_lab):
-
-bash cdc_lab/run_lab.sh
-
-
-آزمون اجرای مجدد (Idempotency) و بازیابی با Backfill:
-
-bash scripts/test_rerun_batch2.sh
-bash scripts/test_interrupt_backfill.sh
-
-
-پشتیبان‌گیری و بازیابی (pg_dump / pg_restore):
-
-bash scripts/backup_restore.sh
-
-
-۷. ساختار مخزن و تقسیم مسئولیت‌های تیم
-
-retail-financial-dwh-pipeline/
-├── Makefile, pyproject.toml, requirements.txt, .env.example   # زیرساخت و تنظیمات پایه (نفر ۵)
-├── docker-compose.yml, docker/                                # کانتینرها و اسکریپت initdb (نفر ۵)
-├── .github/workflows/                                         # پایپ‌لاین CI و بررسی بهداشت ریپو (نفر ۵)
-├── k8s/, bench/                                               # مانیفست‌های Kubernetes و بنچمارک (نفر ۵)
-├── tools/                                                     # مولد داده و بررسی یکپارچگی Manifest (نفر ۵)
-├── data/                                                      # داده‌های dev و standard (در Git نیست)
-├── sql/
-│   ├── 00_common.sql                                          # اسکیماها و جداول ops (نفر ۵)
-│   ├── 10_raw.sql, 11_stg.sql, 12_oltp.sql                    # DDL لایه‌های عملیاتی (نفر ۱)
-│   ├── 20_dwh.sql, queries/                                   # DDL انبار داده، SCD2 و ۴ کوئری تحلیلی (نفر ۲)
-│   ├── 40_mart.sql, recon/                                    # اسکیمای تحلیلی و کوئری‌های تطبیق مالی (نفر ۴)
-│   └── 90_cdc_lab.sql                                         # جدول آزمایشگاه CDC (نفر ۳)
-├── src/retail/
-│   ├── common/                                                # ماژول‌های مشترک config, db, summary (نفر ۵)
-│   ├── ingest/                                                # دریافت فایل، اعتبارسنجی و بارگذاری OLTP (نفر ۱)
-│   ├── dwh/                                                   # ساخت ابعاد، SCD2 و جداول Fact (نفر ۲)
-│   ├── ops/                                                   # ثبت وضعیت اجرا و گزارش‌گیری پایپ‌لاین (نفر ۳)
-│   └── recon/, mart/, api/                                    # تطبیق مالی، بازسازی Mart و FastAPI (نفر ۴)
-├── dags/, cdc_lab/                                            # DAGهای Airflow و اسکریپت آزمایشگاه CDC (نفر ۳)
-├── scripts/                                                   # اسکریپت‌های عملیاتی، ردگیری، تست و بازیابی (تیمی)
-├── tests/                                                     # تست‌های واحد و یکپارچه تمامی بخش‌ها (تیمی)
-└── docs/
-    ├── 01_ingest_oltp.md ... 05_devops_bench.md               # مستندات فنی هر عضو تیم
-    ├── REPORT.md                                              # گزارش جامع فنی و جدول آزمون‌های پذیرش
-    ├── DEFENSE.md                                             # برنامه و سناریوی دفاع پروژه
-    └── evidence/                                              # خروجی‌ها، لاگ‌ها و اسکرین‌شات‌های مستند
+### Generate or Verify Datasets (Never Committed to Git)
+```bash
+python tools/generate.py retail --rows 10000   --seed 42 --out data/dev
+python tools/generate.py retail --rows 1000000 --seed 42 --out data/standard
+python tools/verify_integrity.py data/dev
+python tools/verify_integrity.py data/standard
+```
+
+### Start Services & Run Pipeline
+```bash
+make up                       # Start Postgres 16.6 on 127.0.0.1:5432
+make test                     # Run unit & integration tests
+make run DATASET=dev          # Full 3-batch pipeline on dev (or DATASET=standard)
+make airflow-up               # Start Airflow UI at [http://127.0.0.1:8080](http://127.0.0.1:8080)
+docker compose --profile api up -d --build api   # Start API at [http://127.0.0.1:8000/dashboard](http://127.0.0.1:8000/dashboard)
+```
+
+---
+
+## 3. Key Endpoints & Operational Commands
+
+| Command / Endpoint | Purpose |
+| :--- | :--- |
+| `GET /health` | Service health, DB check & `last_success` from `ops.v_last_success` |
+| `GET /api/v1/kpi/{summary,by-category,timeseries,return-rate}` | Parameterized KPIs (`BIGINT` minor units, `retail_ro` role) |
+| `GET /dashboard` | Offline interactive 3-chart BI dashboard |
+| `make lint` / `make hygiene` | Ruff lint check & repo hygiene guard (blocks `.env`, data, >5 MB files) |
+| `make ports` / `make linux-error` | Proof of `127.0.0.1`-only DB binding & Linux connection/permission diagnostics |
+| `make k8s` | Local Kubernetes (`kind`) deployment of Postgres + API (`docs/evidence/k8s/`) |
+| `BENCH_COMPARE_DS=standard make bench` | Fixed-resource benchmarks (`dev` ×3, `standard` ×3, `work_mem=64MB` ×3) |
+| `psql -U retail_etl -d retail_dev -v line_id="'L000002534'" -f scripts/trace_record.sql` | End-to-end record trace from `raw` → `KPI` |
+
+---
+
+## 4. Acceptance Tests & Documentation
+
+All 7 Acceptance Tests (`AT-1` through `AT-7`) are verified on both `dev` (10k) and `standard` (1M) with real outputs under `docs/evidence/`:
+
+- **Master Technical Report:** [`docs/REPORT.md`](docs/REPORT.md)
+- **Defense Plan:** [`docs/DEFENSE.md`](docs/DEFENSE.md)
+- **Module Docs:** [`01_ingest_oltp.md`](docs/01_ingest_oltp.md) · [`02_dwh_scd.md`](docs/02_dwh_scd.md) · [`03_orchestration_cdc.md`](docs/03_orchestration_cdc.md) · [`04_recon_api.md`](docs/04_recon_api.md) · [`05_devops_bench.md`](docs/05_devops_bench.md)
+
+</div>

@@ -1,0 +1,244 @@
+Name:             postgres-0
+Namespace:        retail-dwh
+Priority:         0
+Service Account:  default
+Node:             retail-control-plane/172.18.0.2
+Start Time:       Mon, 14 Dec 2026 03:39:29 +0330
+Labels:           app=postgres
+                  apps.kubernetes.io/pod-index=0
+                  controller-revision-hash=postgres-7dcbd48586
+                  statefulset.kubernetes.io/pod-name=postgres-0
+Annotations:      <none>
+Status:           Running
+IP:               10.244.0.8
+IPs:
+  IP:           10.244.0.8
+Controlled By:  StatefulSet/postgres
+Containers:
+  postgres:
+    Container ID:  containerd://fe336808899c701ce860f2cb919243b65b9d69d433e5e4b15c6b6c701caa9eb1
+    Image:         postgres:16.6
+    Image ID:      sha256:eee71f45c6dfebd5d85644a85eb955b1f27d84ea4edccf9e21f51761cbed3818
+    Port:          5432/TCP
+    Host Port:     0/TCP
+    Args:
+      postgres
+      -c
+      wal_level=logical
+      -c
+      max_replication_slots=10
+      -c
+      max_wal_senders=10
+      -c
+      timezone=UTC
+    State:          Running
+      Started:      Mon, 14 Dec 2026 03:39:29 +0330
+    Ready:          True
+    Restart Count:  0
+    Limits:
+      cpu:     2
+      memory:  2Gi
+    Requests:
+      cpu:      500m
+      memory:   512Mi
+    Liveness:   exec [sh -c pg_isready -U $POSTGRES_USER -d postgres] delay=60s timeout=1s period=20s #success=1 #failure=3
+    Readiness:  exec [sh -c pg_isready -U $POSTGRES_USER -d postgres] delay=10s timeout=5s period=5s #success=1 #failure=20
+    Environment:
+      POSTGRES_USER:      <set to the key 'POSTGRES_USER' in secret 'retail-secret'>      Optional: false
+      POSTGRES_PASSWORD:  <set to the key 'POSTGRES_PASSWORD' in secret 'retail-secret'>  Optional: false
+      ETL_PASSWORD:       <set to the key 'PGPASSWORD' in secret 'retail-secret'>         Optional: false
+      RO_PASSWORD:        <set to the key 'API_PGPASSWORD' in secret 'retail-secret'>     Optional: false
+    Mounts:
+      /docker-entrypoint-initdb.d from initdb (ro)
+      /sql from sql (ro)
+      /var/lib/postgresql/data from pgdata (rw)
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-rknnq (ro)
+Conditions:
+  Type                        Status
+  PodReadyToStartContainers   True 
+  Initialized                 True 
+  Ready                       True 
+  ContainersReady             True 
+  PodScheduled                True 
+Volumes:
+  pgdata:
+    Type:       PersistentVolumeClaim (a reference to a PersistentVolumeClaim in the same namespace)
+    ClaimName:  pgdata-postgres-0
+    ReadOnly:   false
+  initdb:
+    Type:      ConfigMap (a volume populated by a ConfigMap)
+    Name:      retail-initdb
+    Optional:  false
+  sql:
+    Type:      ConfigMap (a volume populated by a ConfigMap)
+    Name:      retail-sql
+    Optional:  false
+  kube-api-access-rknnq:
+    Type:                    Projected (a volume that contains injected data from multiple sources)
+    TokenExpirationSeconds:  3607
+    ConfigMapName:           kube-root-ca.crt
+    ConfigMapOptional:       <nil>
+    DownwardAPI:             true
+QoS Class:                   Burstable
+Node-Selectors:              <none>
+Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+Events:
+  Type    Reason     Age   From               Message
+  ----    ------     ----  ----               -------
+  Normal  Scheduled  58s   default-scheduler  Successfully assigned retail-dwh/postgres-0 to retail-control-plane
+  Normal  Pulled     58s   kubelet            Container image "postgres:16.6" already present on machine
+  Normal  Created    58s   kubelet            Created container: postgres
+  Normal  Started    58s   kubelet            Started container postgres
+
+
+Name:             retail-api-f998dc644-bhvm4
+Namespace:        retail-dwh
+Priority:         0
+Service Account:  default
+Node:             retail-control-plane/172.18.0.2
+Start Time:       Mon, 14 Dec 2026 03:39:25 +0330
+Labels:           app=retail-api
+                  pod-template-hash=f998dc644
+Annotations:      <none>
+Status:           Running
+IP:               10.244.0.6
+IPs:
+  IP:           10.244.0.6
+Controlled By:  ReplicaSet/retail-api-f998dc644
+Containers:
+  api:
+    Container ID:  containerd://8fae6e830bb5075ddbd272297e77cd68d25c92cd1788c06f1b551904c25904e3
+    Image:         retail-api:1.0.0
+    Image ID:      sha256:7ac9243648bbad8c48ac3fc1300f2c43f569971f335cdea73a3b26e50723b16b
+    Port:          8000/TCP
+    Host Port:     0/TCP
+    Command:
+      uvicorn
+      retail.api.main:app
+      --host
+      0.0.0.0
+      --port
+      8000
+    State:          Running
+      Started:      Mon, 14 Dec 2026 03:39:26 +0330
+    Ready:          False
+    Restart Count:  0
+    Limits:
+      cpu:     500m
+      memory:  512Mi
+    Requests:
+      cpu:      100m
+      memory:   256Mi
+    Liveness:   http-get http://:8000/health delay=30s timeout=1s period=20s #success=1 #failure=3
+    Readiness:  http-get http://:8000/health delay=10s timeout=1s period=10s #success=1 #failure=3
+    Environment Variables from:
+      retail-config  ConfigMap  Optional: false
+    Environment:
+      PGPASSWORD:      <set to the key 'PGPASSWORD' in secret 'retail-secret'>      Optional: false
+      API_PGPASSWORD:  <set to the key 'API_PGPASSWORD' in secret 'retail-secret'>  Optional: false
+    Mounts:
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-zkkwx (ro)
+Conditions:
+  Type                        Status
+  PodReadyToStartContainers   True 
+  Initialized                 True 
+  Ready                       False 
+  ContainersReady             False 
+  PodScheduled                True 
+Volumes:
+  kube-api-access-zkkwx:
+    Type:                    Projected (a volume that contains injected data from multiple sources)
+    TokenExpirationSeconds:  3607
+    ConfigMapName:           kube-root-ca.crt
+    ConfigMapOptional:       <nil>
+    DownwardAPI:             true
+QoS Class:                   Burstable
+Node-Selectors:              <none>
+Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+Events:
+  Type     Reason     Age                From               Message
+  ----     ------     ----               ----               -------
+  Normal   Scheduled  62s                default-scheduler  Successfully assigned retail-dwh/retail-api-f998dc644-bhvm4 to retail-control-plane
+  Normal   Pulled     62s                kubelet            Container image "retail-api:1.0.0" already present on machine
+  Normal   Created    62s                kubelet            Created container: api
+  Normal   Started    61s                kubelet            Started container api
+  Warning  Unhealthy  10s (x5 over 50s)  kubelet            Readiness probe failed: HTTP probe failed with statuscode: 503
+  Warning  Unhealthy  2s (x2 over 22s)   kubelet            Liveness probe failed: HTTP probe failed with statuscode: 503
+
+
+Name:             retail-api-f998dc644-lb8mq
+Namespace:        retail-dwh
+Priority:         0
+Service Account:  default
+Node:             retail-control-plane/172.18.0.2
+Start Time:       Mon, 14 Dec 2026 03:39:25 +0330
+Labels:           app=retail-api
+                  pod-template-hash=f998dc644
+Annotations:      <none>
+Status:           Running
+IP:               10.244.0.5
+IPs:
+  IP:           10.244.0.5
+Controlled By:  ReplicaSet/retail-api-f998dc644
+Containers:
+  api:
+    Container ID:  containerd://6540ff8a1ff97024cab0e8405abd50ae87e2998b3f86e6824fd6facb5d91e32f
+    Image:         retail-api:1.0.0
+    Image ID:      sha256:7ac9243648bbad8c48ac3fc1300f2c43f569971f335cdea73a3b26e50723b16b
+    Port:          8000/TCP
+    Host Port:     0/TCP
+    Command:
+      uvicorn
+      retail.api.main:app
+      --host
+      0.0.0.0
+      --port
+      8000
+    State:          Running
+      Started:      Mon, 14 Dec 2026 03:39:26 +0330
+    Ready:          False
+    Restart Count:  0
+    Limits:
+      cpu:     500m
+      memory:  512Mi
+    Requests:
+      cpu:      100m
+      memory:   256Mi
+    Liveness:   http-get http://:8000/health delay=30s timeout=1s period=20s #success=1 #failure=3
+    Readiness:  http-get http://:8000/health delay=10s timeout=1s period=10s #success=1 #failure=3
+    Environment Variables from:
+      retail-config  ConfigMap  Optional: false
+    Environment:
+      PGPASSWORD:      <set to the key 'PGPASSWORD' in secret 'retail-secret'>      Optional: false
+      API_PGPASSWORD:  <set to the key 'API_PGPASSWORD' in secret 'retail-secret'>  Optional: false
+    Mounts:
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-fnnfq (ro)
+Conditions:
+  Type                        Status
+  PodReadyToStartContainers   True 
+  Initialized                 True 
+  Ready                       False 
+  ContainersReady             False 
+  PodScheduled                True 
+Volumes:
+  kube-api-access-fnnfq:
+    Type:                    Projected (a volume that contains injected data from multiple sources)
+    TokenExpirationSeconds:  3607
+    ConfigMapName:           kube-root-ca.crt
+    ConfigMapOptional:       <nil>
+    DownwardAPI:             true
+QoS Class:                   Burstable
+Node-Selectors:              <none>
+Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+Events:
+  Type     Reason     Age                From               Message
+  ----     ------     ----               ----               -------
+  Normal   Scheduled  62s                default-scheduler  Successfully assigned retail-dwh/retail-api-f998dc644-lb8mq to retail-control-plane
+  Normal   Pulled     62s                kubelet            Container image "retail-api:1.0.0" already present on machine
+  Normal   Created    62s                kubelet            Created container: api
+  Normal   Started    61s                kubelet            Started container api
+  Warning  Unhealthy  10s (x5 over 50s)  kubelet            Readiness probe failed: HTTP probe failed with statuscode: 503
+  Warning  Unhealthy  2s (x2 over 22s)   kubelet            Liveness probe failed: HTTP probe failed with statuscode: 503

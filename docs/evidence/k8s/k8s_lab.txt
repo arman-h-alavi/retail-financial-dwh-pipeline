@@ -1,0 +1,448 @@
+# captured_at_utc=2026-12-14T00:08:43Z
++ kind get clusters
++ grep -qx retail
+No kind clusters found.
++ kind create cluster --name retail
+Creating cluster "retail" ...
+ • Ensuring node image (kindest/node:v1.32.0) 🖼  ...
+ ✓ Ensuring node image (kindest/node:v1.32.0) 🖼
+ • Preparing nodes 📦   ...
+ ✓ Preparing nodes 📦 
+ • Writing configuration 📜  ...
+ ✓ Writing configuration 📜
+ • Starting control-plane 🕹️  ...
+ ✓ Starting control-plane 🕹️
+ • Installing CNI 🔌  ...
+ ✓ Installing CNI 🔌
+ • Installing StorageClass 💾  ...
+ ✓ Installing StorageClass 💾
+Set kubectl context to "kind-retail"
+You can now use your cluster with:
+
+kubectl cluster-info --context kind-retail
+
+Have a question, bug, or feature request? Let us know! https://kind.sigs.k8s.io/#community 🙂
++ docker pull postgres:16.6
+16.6: Pulling from library/postgres
+Digest: sha256:557fea37a744d5f4c8faab304b0a90858b53ab119735a88c131fd19dab802f36
+Status: Image is up to date for postgres:16.6
+docker.io/library/postgres:16.6
++ docker build -f docker/Dockerfile -t retail-api:1.0.0 .
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 461B done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/python:3.11.11-slim
+#2 DONE 3.0s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 113B done
+#3 DONE 0.0s
+
+#4 [ 1/11] FROM docker.io/library/python:3.11.11-slim@sha256:081075da77b2b55c23c088251026fb69a7b2bf92471e491ff5fd75c192fd38e5
+#4 resolve docker.io/library/python:3.11.11-slim@sha256:081075da77b2b55c23c088251026fb69a7b2bf92471e491ff5fd75c192fd38e5 done
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 9.07kB done
+#5 DONE 0.0s
+
+#6 [ 4/11] RUN pip install --no-cache-dir -r requirements.txt
+#6 CACHED
+
+#7 [ 5/11] COPY src ./src
+#7 CACHED
+
+#8 [ 2/11] WORKDIR /app
+#8 CACHED
+
+#9 [ 3/11] COPY requirements.txt pyproject.toml ./
+#9 CACHED
+
+#10 [ 6/11] COPY sql ./sql
+#10 CACHED
+
+#11 [ 7/11] COPY scripts ./scripts
+#11 DONE 0.1s
+
+#12 [ 8/11] COPY tools ./tools
+#12 DONE 0.0s
+
+#13 [ 9/11] COPY tests ./tests
+#13 DONE 0.0s
+
+#14 [10/11] COPY dags/ /app/dags/
+#14 DONE 0.0s
+
+#15 [11/11] RUN pip install --no-cache-dir -e . && useradd -m app && chown -R app /app
+#15 1.126 Obtaining file:///app
+#15 1.128   Installing build dependencies: started
+#15 12.32   Installing build dependencies: finished with status 'done'
+#15 12.32   Checking if build backend supports build_editable: started
+#15 12.67   Checking if build backend supports build_editable: finished with status 'done'
+#15 12.67   Getting requirements to build editable: started
+#15 13.11   Getting requirements to build editable: finished with status 'done'
+#15 13.11   Preparing editable metadata (pyproject.toml): started
+#15 13.55   Preparing editable metadata (pyproject.toml): finished with status 'done'
+#15 13.56 Requirement already satisfied: psycopg==3.2.3 in /usr/local/lib/python3.11/site-packages (from psycopg[binary]==3.2.3->retail==0.1.0) (3.2.3)
+#15 13.56 Requirement already satisfied: fastapi==0.115.6 in /usr/local/lib/python3.11/site-packages (from retail==0.1.0) (0.115.6)
+#15 13.56 Requirement already satisfied: uvicorn==0.32.1 in /usr/local/lib/python3.11/site-packages (from retail==0.1.0) (0.32.1)
+#15 13.57 Requirement already satisfied: starlette<0.42.0,>=0.40.0 in /usr/local/lib/python3.11/site-packages (from fastapi==0.115.6->retail==0.1.0) (0.41.3)
+#15 13.58 Requirement already satisfied: pydantic!=1.8,!=1.8.1,!=2.0.0,!=2.0.1,!=2.1.0,<3.0.0,>=1.7.4 in /usr/local/lib/python3.11/site-packages (from fastapi==0.115.6->retail==0.1.0) (2.14.4)
+#15 13.58 Requirement already satisfied: typing-extensions>=4.8.0 in /usr/local/lib/python3.11/site-packages (from fastapi==0.115.6->retail==0.1.0) (4.16.0)
+#15 13.60 Requirement already satisfied: psycopg-binary==3.2.3 in /usr/local/lib/python3.11/site-packages (from psycopg[binary]==3.2.3->retail==0.1.0) (3.2.3)
+#15 13.61 Requirement already satisfied: click>=7.0 in /usr/local/lib/python3.11/site-packages (from uvicorn==0.32.1->retail==0.1.0) (8.5.1)
+#15 13.61 Requirement already satisfied: h11>=0.8 in /usr/local/lib/python3.11/site-packages (from uvicorn==0.32.1->retail==0.1.0) (0.16.0)
+#15 13.62 Requirement already satisfied: annotated-types>=0.6.0 in /usr/local/lib/python3.11/site-packages (from pydantic!=1.8,!=1.8.1,!=2.0.0,!=2.0.1,!=2.1.0,<3.0.0,>=1.7.4->fastapi==0.115.6->retail==0.1.0) (0.8.0)
+#15 13.62 Requirement already satisfied: pydantic-core==2.50.5 in /usr/local/lib/python3.11/site-packages (from pydantic!=1.8,!=1.8.1,!=2.0.0,!=2.0.1,!=2.1.0,<3.0.0,>=1.7.4->fastapi==0.115.6->retail==0.1.0) (2.50.5)
+#15 13.62 Requirement already satisfied: typing-inspection>=0.4.4 in /usr/local/lib/python3.11/site-packages (from pydantic!=1.8,!=1.8.1,!=2.0.0,!=2.0.1,!=2.1.0,<3.0.0,>=1.7.4->fastapi==0.115.6->retail==0.1.0) (0.4.5)
+#15 13.63 Requirement already satisfied: anyio<5,>=3.4.0 in /usr/local/lib/python3.11/site-packages (from starlette<0.42.0,>=0.40.0->fastapi==0.115.6->retail==0.1.0) (4.16.0)
+#15 13.63 Requirement already satisfied: idna>=2.8 in /usr/local/lib/python3.11/site-packages (from anyio<5,>=3.4.0->starlette<0.42.0,>=0.40.0->fastapi==0.115.6->retail==0.1.0) (3.22)
+#15 13.64 Building wheels for collected packages: retail
+#15 13.64   Building editable for retail (pyproject.toml): started
+#15 14.09   Building editable for retail (pyproject.toml): finished with status 'done'
+#15 14.09   Created wheel for retail: filename=retail-0.1.0-0.editable-py3-none-any.whl size=1195 sha256=14c8e2b4997e24a76b3c67021248ff59182302250398b2c45534d5711973a63e
+#15 14.09   Stored in directory: /tmp/pip-ephem-wheel-cache-ygbrl3nb/wheels/57/0f/98/bb57b2b57b95807699b822a35c022f139d38a02c27922f27ce
+#15 14.09 Successfully built retail
+#15 14.19 Installing collected packages: retail
+#15 14.20 Successfully installed retail-0.1.0
+#15 14.20 WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv
+#15 15.62 
+#15 15.62 [notice] A new release of pip is available: 24.0 -> 26.3.1
+#15 15.62 [notice] To update, run: pip install --upgrade pip
+#15 DONE 15.9s
+
+#16 exporting to image
+#16 exporting layers 0.1s done
+#16 exporting manifest sha256:08877083c4a8b2c2a1753919d5ea712b77d3a404c30f04d71898fb9b0e100772 done
+#16 exporting config sha256:7ac9243648bbad8c48ac3fc1300f2c43f569971f335cdea73a3b26e50723b16b done
+#16 exporting attestation manifest sha256:86f7b3ef1488f6144e52e9a3542225d6e4aba3475eb0375456ee99fb2d68a4ea done
+#16 exporting manifest list sha256:7a6ccae45638feb5c29f54a65c8651db88d452891f56093c7b5b9d4ebedf0b17 done
+#16 naming to docker.io/library/retail-api:1.0.0 done
+#16 unpacking to docker.io/library/retail-api:1.0.0 0.0s done
+#16 DONE 0.2s
++ for img in postgres:16.6 retail-api:1.0.0
++ docker save postgres:16.6
++ docker exec -i retail-control-plane ctr -n k8s.io images import --platform linux/amd64 -
+unpacking docker.io/library/postgres:16.6 (sha256:557fea37a744d5f4c8faab304b0a90858b53ab119735a88c131fd19dab802f36)...done
++ for img in postgres:16.6 retail-api:1.0.0
++ docker save retail-api:1.0.0
++ docker exec -i retail-control-plane ctr -n k8s.io images import --platform linux/amd64 -
+unpacking docker.io/library/retail-api:1.0.0 (sha256:7a6ccae45638feb5c29f54a65c8651db88d452891f56093c7b5b9d4ebedf0b17)...done
++ kubectl apply -f k8s/00-namespace.yaml -f k8s/10-configmap.yaml
+namespace/retail-dwh created
+configmap/retail-config created
++ kubectl -n retail-dwh create configmap retail-initdb --from-file=docker/initdb/01_init.sh --dry-run=client -o yaml
++ kubectl apply -f -
+configmap/retail-initdb created
++ kubectl -n retail-dwh create configmap retail-sql --from-file=sql/00_common.sql --dry-run=client -o yaml
++ kubectl apply -f -
+configmap/retail-sql created
++ [[ -f k8s/20-secret.yaml ]]
++ kubectl apply -f k8s/20-secret.yaml -f k8s/30-postgres.yaml -f k8s/40-api.yaml
+secret/retail-secret created
+service/postgres created
+statefulset.apps/postgres created
+service/retail-api created
+deployment.apps/retail-api created
++ kubectl -n retail-dwh rollout status statefulset/postgres --timeout=180s
+Waiting for 1 pods to be ready...
+partitioned roll out complete: 1 new pods have been updated...
++ kubectl -n retail-dwh rollout status deployment --timeout=45s
+Waiting for deployment "retail-api" rollout to finish: 0 of 2 updated replicas are available...
+error: timed out waiting for the condition
++ true
++ set +x
+
+$ kubectl get pods,svc,pvc
+NAME                             READY   STATUS    RESTARTS   AGE   IP           NODE                   NOMINATED NODE   READINESS GATES
+pod/postgres-0                   1/1     Running   0          62s   10.244.0.8   retail-control-plane   <none>           <none>
+pod/retail-api-f998dc644-bhvm4   0/1     Running   0          62s   10.244.0.6   retail-control-plane   <none>           <none>
+pod/retail-api-f998dc644-lb8mq   0/1     Running   0          62s   10.244.0.5   retail-control-plane   <none>           <none>
+
+NAME                 TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)          AGE   SELECTOR
+service/postgres     ClusterIP   None            <none>        5432/TCP         62s   app=postgres
+service/retail-api   NodePort    10.96.162.151   <none>        8000:30080/TCP   62s   app=retail-api
+
+NAME                                      STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE   VOLUMEMODE
+persistentvolumeclaim/pgdata-postgres-0   Bound    pvc-c77db133-50ec-4bf8-98b5-e0d2c5cc2dd1   5Gi        RWO            standard       <unset>                 62s   Filesystem
+
+$ kubectl logs statefulset/postgres (tail)
+2026-12-14 00:09:31.032 UTC [1] LOG:  starting PostgreSQL 16.6 (Debian 16.6-1.pgdg120+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 12.2.0-14) 12.2.0, 64-bit
+2026-12-14 00:09:31.032 UTC [1] LOG:  listening on IPv4 address "0.0.0.0", port 5432
+2026-12-14 00:09:31.032 UTC [1] LOG:  listening on IPv6 address "::", port 5432
+2026-12-14 00:09:31.033 UTC [1] LOG:  listening on Unix socket "/var/run/postgresql/.s.PGSQL.5432"
+2026-12-14 00:09:31.036 UTC [88] LOG:  database system was shut down at 2026-12-14 00:09:30 UTC
+2026-12-14 00:09:31.039 UTC [1] LOG:  database system is ready to accept connections
+2026-12-14 00:09:47.932 UTC [112] ERROR:  relation "ops.v_last_success" does not exist at character 53
+2026-12-14 00:09:47.932 UTC [112] STATEMENT:  SELECT max(last_success_at) AS last_success_at FROM ops.v_last_success WHERE stage = 'reconcile'
+2026-12-14 00:09:47.932 UTC [111] ERROR:  relation "ops.v_last_success" does not exist at character 53
+2026-12-14 00:09:47.932 UTC [111] STATEMENT:  SELECT max(last_success_at) AS last_success_at FROM ops.v_last_success WHERE stage = 'reconcile'
+2026-12-14 00:09:57.910 UTC [132] ERROR:  relation "ops.v_last_success" does not exist at character 53
+2026-12-14 00:09:57.910 UTC [132] STATEMENT:  SELECT max(last_success_at) AS last_success_at FROM ops.v_last_success WHERE stage = 'reconcile'
+2026-12-14 00:09:57.910 UTC [133] ERROR:  relation "ops.v_last_success" does not exist at character 53
+2026-12-14 00:09:57.910 UTC [133] STATEMENT:  SELECT max(last_success_at) AS last_success_at FROM ops.v_last_success WHERE stage = 'reconcile'
+2026-12-14 00:10:05.845 UTC [143] ERROR:  relation "ops.v_last_success" does not exist at character 53
+2026-12-14 00:10:05.845 UTC [143] STATEMENT:  SELECT max(last_success_at) AS last_success_at FROM ops.v_last_success WHERE stage = 'reconcile'
+2026-12-14 00:10:05.848 UTC [144] ERROR:  relation "ops.v_last_success" does not exist at character 53
+2026-12-14 00:10:05.848 UTC [144] STATEMENT:  SELECT max(last_success_at) AS last_success_at FROM ops.v_last_success WHERE stage = 'reconcile'
+2026-12-14 00:10:07.915 UTC [156] ERROR:  relation "ops.v_last_success" does not exist at character 53
+2026-12-14 00:10:07.915 UTC [156] STATEMENT:  SELECT max(last_success_at) AS last_success_at FROM ops.v_last_success WHERE stage = 'reconcile'
+2026-12-14 00:10:07.915 UTC [157] ERROR:  relation "ops.v_last_success" does not exist at character 53
+2026-12-14 00:10:07.915 UTC [157] STATEMENT:  SELECT max(last_success_at) AS last_success_at FROM ops.v_last_success WHERE stage = 'reconcile'
+2026-12-14 00:10:17.926 UTC [175] ERROR:  relation "ops.v_last_success" does not exist at character 53
+2026-12-14 00:10:17.926 UTC [175] STATEMENT:  SELECT max(last_success_at) AS last_success_at FROM ops.v_last_success WHERE stage = 'reconcile'
+2026-12-14 00:10:17.926 UTC [176] ERROR:  relation "ops.v_last_success" does not exist at character 53
+2026-12-14 00:10:17.926 UTC [176] STATEMENT:  SELECT max(last_success_at) AS last_success_at FROM ops.v_last_success WHERE stage = 'reconcile'
+2026-12-14 00:10:25.850 UTC [188] ERROR:  relation "ops.v_last_success" does not exist at character 53
+2026-12-14 00:10:25.850 UTC [188] STATEMENT:  SELECT max(last_success_at) AS last_success_at FROM ops.v_last_success WHERE stage = 'reconcile'
+2026-12-14 00:10:25.857 UTC [189] ERROR:  relation "ops.v_last_success" does not exist at character 53
+2026-12-14 00:10:25.857 UTC [189] STATEMENT:  SELECT max(last_success_at) AS last_success_at FROM ops.v_last_success WHERE stage = 'reconcile'
+
+$ kubectl describe pods
+Name:             postgres-0
+Namespace:        retail-dwh
+Priority:         0
+Service Account:  default
+Node:             retail-control-plane/172.18.0.2
+Start Time:       Mon, 14 Dec 2026 03:39:29 +0330
+Labels:           app=postgres
+                  apps.kubernetes.io/pod-index=0
+                  controller-revision-hash=postgres-7dcbd48586
+                  statefulset.kubernetes.io/pod-name=postgres-0
+Annotations:      <none>
+Status:           Running
+IP:               10.244.0.8
+IPs:
+  IP:           10.244.0.8
+Controlled By:  StatefulSet/postgres
+Containers:
+  postgres:
+    Container ID:  containerd://fe336808899c701ce860f2cb919243b65b9d69d433e5e4b15c6b6c701caa9eb1
+    Image:         postgres:16.6
+    Image ID:      sha256:eee71f45c6dfebd5d85644a85eb955b1f27d84ea4edccf9e21f51761cbed3818
+    Port:          5432/TCP
+    Host Port:     0/TCP
+    Args:
+      postgres
+      -c
+      wal_level=logical
+      -c
+      max_replication_slots=10
+      -c
+      max_wal_senders=10
+      -c
+      timezone=UTC
+    State:          Running
+      Started:      Mon, 14 Dec 2026 03:39:29 +0330
+    Ready:          True
+    Restart Count:  0
+    Limits:
+      cpu:     2
+      memory:  2Gi
+    Requests:
+      cpu:      500m
+      memory:   512Mi
+    Liveness:   exec [sh -c pg_isready -U $POSTGRES_USER -d postgres] delay=60s timeout=1s period=20s #success=1 #failure=3
+    Readiness:  exec [sh -c pg_isready -U $POSTGRES_USER -d postgres] delay=10s timeout=5s period=5s #success=1 #failure=20
+    Environment:
+      POSTGRES_USER:      <set to the key 'POSTGRES_USER' in secret 'retail-secret'>      Optional: false
+      POSTGRES_PASSWORD:  <set to the key 'POSTGRES_PASSWORD' in secret 'retail-secret'>  Optional: false
+      ETL_PASSWORD:       <set to the key 'PGPASSWORD' in secret 'retail-secret'>         Optional: false
+      RO_PASSWORD:        <set to the key 'API_PGPASSWORD' in secret 'retail-secret'>     Optional: false
+    Mounts:
+      /docker-entrypoint-initdb.d from initdb (ro)
+      /sql from sql (ro)
+      /var/lib/postgresql/data from pgdata (rw)
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-rknnq (ro)
+Conditions:
+  Type                        Status
+  PodReadyToStartContainers   True 
+  Initialized                 True 
+  Ready                       True 
+  ContainersReady             True 
+  PodScheduled                True 
+Volumes:
+  pgdata:
+    Type:       PersistentVolumeClaim (a reference to a PersistentVolumeClaim in the same namespace)
+    ClaimName:  pgdata-postgres-0
+    ReadOnly:   false
+  initdb:
+    Type:      ConfigMap (a volume populated by a ConfigMap)
+    Name:      retail-initdb
+    Optional:  false
+  sql:
+    Type:      ConfigMap (a volume populated by a ConfigMap)
+    Name:      retail-sql
+    Optional:  false
+  kube-api-access-rknnq:
+    Type:                    Projected (a volume that contains injected data from multiple sources)
+    TokenExpirationSeconds:  3607
+    ConfigMapName:           kube-root-ca.crt
+    ConfigMapOptional:       <nil>
+    DownwardAPI:             true
+QoS Class:                   Burstable
+Node-Selectors:              <none>
+Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+Events:
+  Type    Reason     Age   From               Message
+  ----    ------     ----  ----               -------
+  Normal  Scheduled  58s   default-scheduler  Successfully assigned retail-dwh/postgres-0 to retail-control-plane
+  Normal  Pulled     58s   kubelet            Container image "postgres:16.6" already present on machine
+  Normal  Created    58s   kubelet            Created container: postgres
+  Normal  Started    58s   kubelet            Started container postgres
+
+
+Name:             retail-api-f998dc644-bhvm4
+Namespace:        retail-dwh
+Priority:         0
+Service Account:  default
+Node:             retail-control-plane/172.18.0.2
+Start Time:       Mon, 14 Dec 2026 03:39:25 +0330
+Labels:           app=retail-api
+                  pod-template-hash=f998dc644
+Annotations:      <none>
+Status:           Running
+IP:               10.244.0.6
+IPs:
+  IP:           10.244.0.6
+Controlled By:  ReplicaSet/retail-api-f998dc644
+Containers:
+  api:
+    Container ID:  containerd://8fae6e830bb5075ddbd272297e77cd68d25c92cd1788c06f1b551904c25904e3
+    Image:         retail-api:1.0.0
+    Image ID:      sha256:7ac9243648bbad8c48ac3fc1300f2c43f569971f335cdea73a3b26e50723b16b
+    Port:          8000/TCP
+    Host Port:     0/TCP
+    Command:
+      uvicorn
+      retail.api.main:app
+      --host
+      0.0.0.0
+      --port
+      8000
+    State:          Running
+      Started:      Mon, 14 Dec 2026 03:39:26 +0330
+    Ready:          False
+    Restart Count:  0
+    Limits:
+      cpu:     500m
+      memory:  512Mi
+    Requests:
+      cpu:      100m
+      memory:   256Mi
+    Liveness:   http-get http://:8000/health delay=30s timeout=1s period=20s #success=1 #failure=3
+    Readiness:  http-get http://:8000/health delay=10s timeout=1s period=10s #success=1 #failure=3
+    Environment Variables from:
+      retail-config  ConfigMap  Optional: false
+    Environment:
+      PGPASSWORD:      <set to the key 'PGPASSWORD' in secret 'retail-secret'>      Optional: false
+      API_PGPASSWORD:  <set to the key 'API_PGPASSWORD' in secret 'retail-secret'>  Optional: false
+    Mounts:
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-zkkwx (ro)
+Conditions:
+  Type                        Status
+  PodReadyToStartContainers   True 
+  Initialized                 True 
+  Ready                       False 
+  ContainersReady             False 
+  PodScheduled                True 
+Volumes:
+  kube-api-access-zkkwx:
+    Type:                    Projected (a volume that contains injected data from multiple sources)
+    TokenExpirationSeconds:  3607
+    ConfigMapName:           kube-root-ca.crt
+    ConfigMapOptional:       <nil>
+    DownwardAPI:             true
+QoS Class:                   Burstable
+Node-Selectors:              <none>
+Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+Events:
+  Type     Reason     Age                From               Message
+  ----     ------     ----               ----               -------
+  Normal   Scheduled  62s                default-scheduler  Successfully assigned retail-dwh/retail-api-f998dc644-bhvm4 to retail-control-plane
+  Normal   Pulled     62s                kubelet            Container image "retail-api:1.0.0" already present on machine
+  Normal   Created    62s                kubelet            Created container: api
+  Normal   Started    61s                kubelet            Started container api
+  Warning  Unhealthy  10s (x5 over 50s)  kubelet            Readiness probe failed: HTTP probe failed with statuscode: 503
+  Warning  Unhealthy  2s (x2 over 22s)   kubelet            Liveness probe failed: HTTP probe failed with statuscode: 503
+
+
+Name:             retail-api-f998dc644-lb8mq
+Namespace:        retail-dwh
+Priority:         0
+Service Account:  default
+Node:             retail-control-plane/172.18.0.2
+Start Time:       Mon, 14 Dec 2026 03:39:25 +0330
+Labels:           app=retail-api
+                  pod-template-hash=f998dc644
+Annotations:      <none>
+Status:           Running
+IP:               10.244.0.5
+IPs:
+  IP:           10.244.0.5
+Controlled By:  ReplicaSet/retail-api-f998dc644
+Containers:
+  api:
+    Container ID:  containerd://6540ff8a1ff97024cab0e8405abd50ae87e2998b3f86e6824fd6facb5d91e32f
+    Image:         retail-api:1.0.0
+    Image ID:      sha256:7ac9243648bbad8c48ac3fc1300f2c43f569971f335cdea73a3b26e50723b16b
+    Port:          8000/TCP
+    Host Port:     0/TCP
+    Command:
+      uvicorn
+      retail.api.main:app
+      --host
+      0.0.0.0
+      --port
+      8000
+    State:          Running
+      Started:      Mon, 14 Dec 2026 03:39:26 +0330
+    Ready:          False
+    Restart Count:  0
+    Limits:
+      cpu:     500m
+      memory:  512Mi
+    Requests:
+      cpu:      100m
+      memory:   256Mi
+    Liveness:   http-get http://:8000/health delay=30s timeout=1s period=20s #success=1 #failure=3
+    Readiness:  http-get http://:8000/health delay=10s timeout=1s period=10s #success=1 #failure=3
+    Environment Variables from:
+      retail-config  ConfigMap  Optional: false
+    Environment:
+      PGPASSWORD:      <set to the key 'PGPASSWORD' in secret 'retail-secret'>      Optional: false
+      API_PGPASSWORD:  <set to the key 'API_PGPASSWORD' in secret 'retail-secret'>  Optional: false
+    Mounts:
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-fnnfq (ro)
+Conditions:
+  Type                        Status
+  PodReadyToStartContainers   True 
+  Initialized                 True 
+  Ready                       False 
+  ContainersReady             False 
+  PodScheduled                True 
+Volumes:
+  kube-api-access-fnnfq:
+    Type:                    Projected (a volume that contains injected data from multiple sources)
+    TokenExpirationSeconds:  3607
+    ConfigMapName:           kube-root-ca.crt
+    ConfigMapOptional:       <nil>
+    DownwardAPI:             true
+QoS Class:                   Burstable
+Node-Selectors:              <none>
+Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+Events:
+  Type     Reason     Age                From               Message
+  ----     ------     ----               ----               -------
+  Normal   Scheduled  62s                default-scheduler  Successfully assigned retail-dwh/retail-api-f998dc644-lb8mq to retail-control-plane
+  Normal   Pulled     62s                kubelet            Container image "retail-api:1.0.0" already present on machine
+  Normal   Created    62s                kubelet            Created container: api
+  Normal   Started    61s                kubelet            Started container api
+  Warning  Unhealthy  10s (x5 over 50s)  kubelet            Readiness probe failed: HTTP probe failed with statuscode: 503
+  Warning  Unhealthy  2s (x2 over 22s)   kubelet            Liveness probe failed: HTTP probe failed with statuscode: 503

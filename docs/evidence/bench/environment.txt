@@ -1,0 +1,9 @@
+captured_at_utc=2026-12-14T00:13:19Z
+git_commit=e855784
+os=Linux 7.0.0-44-generic
+cpus_host=8
+docker=Docker version 29.10.1, build c48360f
+Docker Compose version v5.8.1
+docker_cpus=8 docker_mem_bytes=15686184960
+images: postgres:16.6 
+seed=42 rows_dev=10000 rows_standard=1000000 (tools/generate.py)
